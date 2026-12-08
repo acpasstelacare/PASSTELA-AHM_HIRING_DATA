@@ -166,10 +166,10 @@
     <div id="loginCard" class="card">
       <h2>Operator Login</h2>
       <label for="loginId">Login ID <span class="req">*</span></label>
-      <input type="text" id="loginId" placeholder="કોઈ પણ Login ID દાખલ કરો" autocomplete="username" />
+      <input type="text" id="loginId" placeholder="Login ID દાખલ કરો" autocomplete="username" />
 
       <label for="password">Password <span class="req">*</span></label>
-      <input type="password" id="password" placeholder="કોઈ પણ Password દાખલ કરો" autocomplete="current-password" />
+      <input type="password" id="password" placeholder="Password દાખલ કરો" autocomplete="current-password" />
 
       <button id="loginBtn" class="primary-btn" onclick="doLogin()">Login</button>
       <div id="loginMsg" class="msg err"></div>
@@ -205,7 +205,7 @@
 
         <!-- 3. CITY / AREA (EDITABLE) -->
         <label for="candCityArea">City / Area</label>
-        <input type="text" id="candCityArea" placeholder="City / Area (બદલી શકાય)" oninput="refreshContactLinks()" />
+        <input type="text" id="candCityArea" placeholder="City / Area (જો શીટમાં હોય તો આવશે, બદલી શકાય)" oninput="refreshContactLinks()" />
 
         <!-- 4. FOLLOW UP STATUS (COMPULSORY) -->
         <label for="followUpStatus">Follow Up Status <span class="req">*</span></label>
@@ -244,19 +244,13 @@
   </div>
 
   <script>
-    const SAMPLE_LEADS = [
-      { rowNumber: 3, mobile: "8780023518", cleanMobile: "8780023518", name: "RAMESHBHAI", cityArea: "SABARKATHA" },
-      { rowNumber: 4, mobile: "9825011223", cleanMobile: "9825011223", name: "KAVITABEN", cityArea: "AHMEDABAD" },
-      { rowNumber: 5, mobile: "9909944556", cleanMobile: "9909944556", name: "HARESHBHAI", cityArea: "GANDHINAGAR" }
-    ];
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKt4DsMiRapt28xo5h6HHvFL2GiDORdp2ELvfqOMjZ73r40tGHU7t_1dGlgt2CJIe4uA/exec";
 
     let sessionAuth = {
       loginId: "",
       password: "",
       operatorName: ""
     };
-    let leadIndex = 0;
-    let todayDone = 0;
     let currentRowNumber = null;
     let currentCleanMobile = "";
 
@@ -287,22 +281,58 @@
       smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(smsBody)}`);
     }
 
-    function doLogin() {
-      const loginId = document.getElementById("loginId").value.trim() || "OPERATOR";
-      const password = document.getElementById("password").value.trim() || "TEMP";
+    async function apiPost(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const rawText = await res.text();
+      try {
+        return JSON.parse(rawText);
+      } catch (e) {
+        throw new Error("Server returned non-JSON response.");
+      }
+    }
+
+    async function doLogin() {
+      const loginId = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("password").value.trim();
       const msgEl = document.getElementById("loginMsg");
+      const btn = document.getElementById("loginBtn");
 
+      msgEl.className = "msg err";
       msgEl.textContent = "";
-      sessionAuth = { loginId, password, operatorName: loginId.toUpperCase() };
-      leadIndex = 0;
-      todayDone = 0;
 
-      document.getElementById("opNameDisplay").textContent = sessionAuth.operatorName;
-      document.getElementById("todayDoneCount").textContent = todayDone;
-      document.getElementById("loginCard").style.display = "none";
-      document.getElementById("appSection").style.display = "block";
+      if (!loginId || !password) {
+        msgEl.textContent = "કૃપા કરીને Login ID અને Password નાખો.";
+        return;
+      }
 
-      loadNextNumber();
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const data = await apiPost({ action: "login", loginId, password });
+        if (!data.ok) {
+          msgEl.textContent = data.message || "Login નિષ્ફળ થયું.";
+          return;
+        }
+
+        sessionAuth = { loginId, password, operatorName: data.operatorName };
+        document.getElementById("opNameDisplay").textContent = data.operatorName;
+        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("appSection").style.display = "block";
+
+        await loadNextNumber();
+      } catch (err) {
+        msgEl.textContent = "Network Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
     }
 
     function doLogout() {
@@ -315,30 +345,63 @@
       document.getElementById("loginMsg").textContent = "";
     }
 
-    function loadNextNumber() {
+    async function loadNextNumber() {
+      const msgEl = document.getElementById("appMsg");
+      const submitBtn = document.getElementById("submitBtn");
+      msgEl.className = "msg";
+      msgEl.textContent = "નવો number લોડ થઈ રહ્યો છે...";
+      submitBtn.disabled = true;
+
+      try {
+        const data = await apiPost({
+          action: "getNextNumber",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password
+        });
+
+        if (!data.ok) {
+          currentRowNumber = null;
+          currentCleanMobile = "";
+          document.getElementById("mobileDisplay").textContent = "-";
+          refreshContactLinks();
+          msgEl.className = "msg err";
+          msgEl.textContent = data.message || "નંબર મળ્યો નથી.";
+          return;
+        }
+
+        currentRowNumber = data.rowNumber;
+        currentCleanMobile = data.cleanMobile || String(data.mobile).replace(/[^0-9]/g, "").slice(-10);
+
+        document.getElementById("mobileDisplay").textContent = data.mobile;
+        document.getElementById("candName").value = data.name || "";
+        document.getElementById("candCityArea").value = data.cityArea || "";
+        document.getElementById("followUpStatus").value = "";
+        document.getElementById("remarks").value = "";
+        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+
+        refreshContactLinks();
+        msgEl.textContent = "";
+        submitBtn.disabled = false;
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function submitFollowUp() {
+      const statusEl = document.getElementById("followUpStatus");
+      const followUpStatus = statusEl.value.trim();
+      const name = document.getElementById("candName").value.trim();
+      const cityArea = document.getElementById("candCityArea").value.trim();
+      const remarks = document.getElementById("remarks").value.trim();
       const msgEl = document.getElementById("appMsg");
       const submitBtn = document.getElementById("submitBtn");
 
-      const item = SAMPLE_LEADS[leadIndex % SAMPLE_LEADS.length];
-      currentRowNumber = item.rowNumber;
-      currentCleanMobile = item.cleanMobile;
-
-      document.getElementById("mobileDisplay").textContent = item.mobile;
-      document.getElementById("candName").value = item.name;
-      document.getElementById("candCityArea").value = item.cityArea;
-      document.getElementById("followUpStatus").value = "";
-      document.getElementById("remarks").value = "";
-      document.getElementById("todayDoneCount").textContent = todayDone;
-
-      refreshContactLinks();
-      msgEl.textContent = "";
-      submitBtn.disabled = false;
-    }
-
-    function submitFollowUp() {
-      const statusEl = document.getElementById("followUpStatus");
-      const followUpStatus = statusEl.value.trim();
-      const msgEl = document.getElementById("appMsg");
+      if (!currentRowNumber) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "કોઈ active number allot થયેલો નથી.";
+        return;
+      }
 
       if (!followUpStatus) {
         msgEl.className = "msg err";
@@ -347,13 +410,39 @@
         return;
       }
 
-      todayDone += 1;
-      leadIndex += 1;
-      document.getElementById("todayDoneCount").textContent = todayDone;
-      msgEl.className = "msg ok";
-      msgEl.textContent = "નોંધાઈ ગયું! Next number આવી ગયો છે.";
+      submitBtn.disabled = true;
+      msgEl.className = "msg";
+      msgEl.textContent = "Save થઈ રહ્યું છે...";
 
-      loadNextNumber();
+      try {
+        const res = await apiPost({
+          action: "submitFollowUp",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          rowNumber: currentRowNumber,
+          followUpStatus,
+          name,
+          cityArea,
+          remarks
+        });
+
+        if (!res.ok) {
+          msgEl.className = "msg err";
+          msgEl.textContent = res.message || "Save કરવામાં ભૂલ થઈ.";
+          submitBtn.disabled = false;
+          return;
+        }
+
+        document.getElementById("todayDoneCount").textContent = res.todayCompleted || 0;
+        msgEl.className = "msg ok";
+        msgEl.textContent = "Save થયું! Next number લોડ થાય છે...";
+
+        await loadNextNumber();
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Submit Error: " + err.message;
+        submitBtn.disabled = false;
+      }
     }
   </script>
 </body>
