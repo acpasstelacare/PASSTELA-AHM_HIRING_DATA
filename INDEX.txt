@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WFH Operator Calling & Follow-Up</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 14px;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 20px;
+      text-align: center;
+      color: #1e293b;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .badge {
+      background: #0ea5e9;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .logout-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .mobile-box {
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .mobile-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #1d4ed8;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .mobile-number-display {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 1px;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+    .call-btn {
+      flex: 2;
+      display: inline-block;
+      text-decoration: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .sms-btn {
+      flex: 1;
+      display: inline-block;
+      text-decoration: none;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .primary-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .req { color: #dc2626; }
+    .msg {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 20px;
+    }
+    .err { color: #dc2626; }
+    .ok { color: #16a34a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginCard" class="card">
+      <h2>Operator Login</h2>
+      <label for="loginId">Login ID <span class="req">*</span></label>
+      <input type="text" id="loginId" placeholder="Login ID દાખલ કરો" autocomplete="username" />
+
+      <label for="password">Password <span class="req">*</span></label>
+      <input type="password" id="password" placeholder="Password દાખલ કરો" autocomplete="current-password" />
+
+      <button id="loginBtn" class="primary-btn" onclick="doLogin()">Login</button>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+
+    <!-- CALLING & FOLLOW-UP SCREEN -->
+    <div id="appSection" style="display:none;">
+      <div class="topbar">
+        <div>
+          <div id="opNameDisplay" style="font-weight:bold;">Operator</div>
+          <div style="font-size:12px; color:#cbd5e1;">Today Done: <span id="todayDoneCount">0</span></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="badge">WFH</span>
+          <button class="logout-btn" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <!-- 1. MOBILE NUMBER (TOP & LOCKED) -->
+        <div class="mobile-box">
+          <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
+          <div id="mobileDisplay" class="mobile-number-display">-</div>
+          <div class="action-row">
+            <a id="callLink" href="tel:" class="call-btn">📞 Call Now</a>
+            <a id="smsLink" href="#" class="sms-btn">✉️ Send SMS</a>
+          </div>
+        </div>
+
+        <!-- 2. NAME (EDITABLE) -->
+        <label for="candName">Name</label>
+        <input type="text" id="candName" placeholder="નામ (જો જરૂર હોય તો લખો/બદલો)" oninput="refreshContactLinks()" />
+
+        <!-- 3. CITY / AREA (EDITABLE) -->
+        <label for="candCityArea">City / Area</label>
+        <input type="text" id="candCityArea" placeholder="City / Area (જો શીટમાં હોય તો આવશે, બદલી શકાય)" oninput="refreshContactLinks()" />
+
+        <!-- 4. FOLLOW UP STATUS (COMPULSORY) -->
+        <label for="followUpStatus">Follow Up Status <span class="req">*</span></label>
+        <select id="followUpStatus" required>
+          <option value="">-- Status પસંદ કરો (Compulsory) --</option>
+          <option value="NOT CONNECTED">NOT CONNECTED</option>
+          <option value="LOST - INVALID NUMBER">LOST - INVALID NUMBER</option>
+          <option value="INCOMMING STOPPED">INCOMMING STOPPED</option>
+          <option value="RINGING">RINGING</option>
+          <option value="ASK SOMEBODY">ASK SOMEBODY</option>
+          <option value="ON DUTY">ON DUTY</option>
+          <option value="READY FOR INTERVIEW">READY FOR INTERVIEW</option>
+          <option value="INTERESTED AFTER FEW DAYS">INTERESTED AFTER FEW DAYS</option>
+          <option value="LOST DUE TO AREA / CITY">LOST DUE TO AREA / CITY</option>
+          <option value="LOST REQUIRED COUPLE DUTY">LOST REQUIRED COUPLE DUTY</option>
+          <option value="HOUSE HOLD WORK">HOUSE HOLD WORK</option>
+          <option value="NEED BABY CARE WORK ONLY">NEED BABY CARE WORK ONLY</option>
+          <option value="LOST DUE TO O PER WORK">LOST DUE TO O PER WORK</option>
+          <option value="LOST HIGH SALARY REQUIRED">LOST HIGH SALARY REQUIRED</option>
+          <option value="INTERESTED IN COMBO WORK">INTERESTED IN COMBO WORK</option>
+          <option value="CALL BACK">CALL BACK</option>
+          <option value="NOT AVAILABLE">NOT AVAILABLE</option>
+          <option value="CALL BUSY">CALL BUSY</option>
+          <option value="NOT APPLICABLE">NOT APPLICABLE</option>
+        </select>
+
+        <!-- 5. REMARKS -->
+        <label for="remarks">Remarks</label>
+        <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો (Optional)"></textarea>
+
+        <button id="submitBtn" class="primary-btn" onclick="submitFollowUp()">Submit & Next Number</button>
+        <div id="appMsg" class="msg"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+    let sessionAuth = {
+      loginId: "",
+      password: "",
+      operatorName: ""
+    };
+    let currentRowNumber = null;
+    let currentCleanMobile = "";
+
+    function buildSmsTemplate(name, cityArea) {
+      const cleanName = (name || "Candidate").trim();
+      const cleanCity = (cityArea || "Ahmedabad").trim();
+      return `Namaste ${cleanName}, Passtela Care Pvt Ltd tarafthi home healthcare (Nurse/Caretaker) job mate call karyo chhe. Area: ${cleanCity}. Vadhu mahiti mate call/reply karo.`;
+    }
+
+    function refreshContactLinks() {
+      const callLinkEl = document.getElementById("callLink");
+      const smsLinkEl = document.getElementById("smsLink");
+
+      if (!currentCleanMobile) {
+        callLinkEl.setAttribute("href", "tel:");
+        smsLinkEl.setAttribute("href", "#");
+        return;
+      }
+
+      const dialNum = currentCleanMobile.length === 10 ? "+91" + currentCleanMobile : currentCleanMobile;
+      callLinkEl.setAttribute("href", "tel:" + dialNum);
+
+      const nameVal = document.getElementById("candName").value;
+      const cityVal = document.getElementById("candCityArea").value;
+      const smsBody = buildSmsTemplate(nameVal, cityVal);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const sep = isIOS ? "&" : "?";
+      smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(smsBody)}`);
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function doLogin() {
+      const loginId = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msgEl = document.getElementById("loginMsg");
+      const btn = document.getElementById("loginBtn");
+
+      msgEl.className = "msg err";
+      msgEl.textContent = "";
+
+      if (!loginId || !password) {
+        msgEl.textContent = "કૃપા કરીને Login ID અને Password નાખો.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const data = await apiPost({ action: "login", loginId, password });
+        if (!data.ok) {
+          msgEl.textContent = data.message || "Login નિષ્ફળ થયું.";
+          return;
+        }
+
+        sessionAuth = { loginId, password, operatorName: data.operatorName };
+        document.getElementById("opNameDisplay").textContent = data.operatorName;
+        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("appSection").style.display = "block";
+
+        await loadNextNumber();
+      } catch (err) {
+        msgEl.textContent = "Network Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
+    }
+
+    function doLogout() {
+      sessionAuth = { loginId: "", password: "", operatorName: "" };
+      currentRowNumber = null;
+      currentCleanMobile = "";
+      document.getElementById("password").value = "";
+      document.getElementById("appSection").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+      document.getElementById("loginMsg").textContent = "";
+    }
+
+    async function loadNextNumber() {
+      const msgEl = document.getElementById("appMsg");
+      const submitBtn = document.getElementById("submitBtn");
+      msgEl.className = "msg";
+      msgEl.textContent = "નવો number લોડ થઈ રહ્યો છે...";
+      submitBtn.disabled = true;
+
+      try {
+        const data = await apiPost({
+          action: "getNextNumber",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password
+        });
+
+        if (!data.ok) {
+          currentRowNumber = null;
+          currentCleanMobile = "";
+          document.getElementById("mobileDisplay").textContent = "-";
+          refreshContactLinks();
+          msgEl.className = "msg err";
+          msgEl.textContent = data.message || "નંબર મળ્યો નથી.";
+          return;
+        }
+
+        currentRowNumber = data.rowNumber;
+        currentCleanMobile = data.cleanMobile || String(data.mobile).replace(/[^0-9]/g, "").slice(-10);
+
+        document.getElementById("mobileDisplay").textContent = data.mobile;
+        document.getElementById("candName").value = data.name || "";
+        document.getElementById("candCityArea").value = data.cityArea || "";
+        document.getElementById("followUpStatus").value = "";
+        document.getElementById("remarks").value = "";
+        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+
+        refreshContactLinks();
+        msgEl.textContent = "";
+        submitBtn.disabled = false;
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function submitFollowUp() {
+      const statusEl = document.getElementById("followUpStatus");
+      const followUpStatus = statusEl.value.trim();
+      const name = document.getElementById("candName").value.trim();
+      const cityArea = document.getElementById("candCityArea").value.trim();
+      const remarks = document.getElementById("remarks").value.trim();
+      const msgEl = document.getElementById("appMsg");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (!currentRowNumber) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "કોઈ active number allot થયેલો નથી.";
+        return;
+      }
+
+      if (!followUpStatus) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Follow Up Status પસંદ કરવો ફરજિયાત છે!";
+        statusEl.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      msgEl.className = "msg";
+      msgEl.textContent = "Save થઈ રહ્યું છે...";
+
+      try {
+        const res = await apiPost({
+          action: "submitFollowUp",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          rowNumber: currentRowNumber,
+          followUpStatus,
+          name,
+          cityArea,
+          remarks
+        });
+
+        if (!res.ok) {
+          msgEl.className = "msg err";
+          msgEl.textContent = res.message || "Save કરવામાં ભૂલ થઈ.";
+          submitBtn.disabled = false;
+          return;
+        }
+
+        document.getElementById("todayDoneCount").textContent = res.todayCompleted || 0;
+        msgEl.className = "msg ok";
+        msgEl.textContent = "Save થયું! Next number લોડ થાય છે...";
+
+        await loadNextNumber();
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Submit Error: " + err.message;
+        submitBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
