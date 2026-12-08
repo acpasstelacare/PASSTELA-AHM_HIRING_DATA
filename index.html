@@ -284,10 +284,16 @@
     async function apiPost(payload) {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      const rawText = await res.text();
+      try {
+        return JSON.parse(rawText);
+      } catch (e) {
+        throw new Error("Server returned non-JSON response.");
+      }
     }
 
     async function doLogin() {
