@@ -329,7 +329,9 @@
       }
     }
 
-    async function apiPost(payload) {
+    async function apiPost(payload, retries = 1) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
         redirect: "follow",
@@ -342,7 +344,15 @@
       } catch (e) {
         throw new Error("Server returned non-JSON response.");
       }
+    } catch (err) {
+      if (attempt < retries) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        continue;
+      }
+      throw err;
     }
+  }
+}
 
     async function doLogin() {
       const loginId = document.getElementById("loginId").value.trim();
