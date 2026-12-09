@@ -329,15 +329,19 @@
       }
     }
 
-    async function apiPost(payload, retries = 1) {
+    async function apiPost(payload, retries = 2) {
   for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 28000);
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
         redirect: "follow",
+        signal: controller.signal,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      clearTimeout(timer);
       const rawText = await res.text();
       try {
         return JSON.parse(rawText);
@@ -345,8 +349,9 @@
         throw new Error("Server returned non-JSON response.");
       }
     } catch (err) {
+      clearTimeout(timer);
       if (attempt < retries) {
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        await new Promise(resolve => setTimeout(resolve, 1200 + attempt * 800));
         continue;
       }
       throw err;
