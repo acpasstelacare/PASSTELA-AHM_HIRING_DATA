@@ -80,7 +80,11 @@
       outline: none;
       border-color: #2563eb;
     }
-
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     .mobile-box {
       background: #eff6ff;
       border: 2px solid #2563eb;
@@ -207,7 +211,31 @@
         <label for="candCityArea">City / Area</label>
         <input type="text" id="candCityArea" placeholder="City / Area (જો શીટમાં હોય તો આવશે, બદલી શકાય)" oninput="refreshContactLinks()" />
 
-        <!-- 4. FOLLOW UP STATUS (COMPULSORY) -->
+        <!-- 4. GENDER & SERVICE (EDITABLE) -->
+        <div class="grid-2">
+          <div>
+            <label for="candGender">Gender (MALE / FEMALE)</label>
+            <select id="candGender">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="candService">Service</label>
+            <select id="candService">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="CT">CT</option>
+              <option value="NR">NR</option>
+              <option value="COMBO">COMBO</option>
+              <option value="PHY">PHY</option>
+              <option value="DR">DR</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 5. FOLLOW UP STATUS (COMPULSORY) -->
         <label for="followUpStatus">Follow Up Status <span class="req">*</span></label>
         <select id="followUpStatus" required>
           <option value="">-- Status પસંદ કરો (Compulsory) --</option>
@@ -232,7 +260,7 @@
           <option value="NOT APPLICABLE">NOT APPLICABLE</option>
         </select>
 
-        <!-- 5. REMARKS -->
+        <!-- 6. REMARKS -->
         <label for="remarks">Remarks</label>
         <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો (Optional)"></textarea>
 
@@ -279,6 +307,26 @@
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const sep = isIOS ? "&" : "?";
       smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(smsBody)}`);
+    }
+
+    function setSelectValueOrCustom(selectId, rawVal) {
+      const sel = document.getElementById(selectId);
+      const clean = String(rawVal || "").trim().toUpperCase();
+      if (!clean) {
+        sel.value = "";
+        return;
+      }
+      const matched = Array.from(sel.options).find(opt => opt.value.toUpperCase() === clean);
+      if (matched) {
+        sel.value = matched.value;
+      } else {
+        const customOpt = document.createElement("option");
+        customOpt.value = clean;
+        customOpt.textContent = clean;
+        customOpt.dataset.custom = "true";
+        sel.appendChild(customOpt);
+        sel.value = clean;
+      }
     }
 
     async function apiPost(payload) {
@@ -375,6 +423,8 @@
         document.getElementById("mobileDisplay").textContent = data.mobile;
         document.getElementById("candName").value = data.name || "";
         document.getElementById("candCityArea").value = data.cityArea || "";
+        setSelectValueOrCustom("candGender", data.gender || "");
+        setSelectValueOrCustom("candService", data.service || "");
         document.getElementById("followUpStatus").value = "";
         document.getElementById("remarks").value = "";
         document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
@@ -393,6 +443,8 @@
       const followUpStatus = statusEl.value.trim();
       const name = document.getElementById("candName").value.trim();
       const cityArea = document.getElementById("candCityArea").value.trim();
+      const gender = document.getElementById("candGender").value.trim();
+      const service = document.getElementById("candService").value.trim();
       const remarks = document.getElementById("remarks").value.trim();
       const msgEl = document.getElementById("appMsg");
       const submitBtn = document.getElementById("submitBtn");
@@ -423,6 +475,8 @@
           followUpStatus,
           name,
           cityArea,
+          gender,
+          service,
           remarks
         });
 
