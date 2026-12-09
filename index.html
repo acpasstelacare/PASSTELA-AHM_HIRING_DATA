@@ -498,6 +498,28 @@
         submitBtn.disabled = false;
       }
     }
+async function doLogout() {
+  const prevAuth = { ...sessionAuth };
+  sessionAuth = { loginId: "", password: "", operatorName: "" };
+  currentRowNumber = null;
+  currentCleanMobile = "";
+  document.getElementById("password").value = "";
+  document.getElementById("appSection").style.display = "none";
+  document.getElementById("loginCard").style.display = "block";
+  document.getElementById("loginMsg").textContent = "";
+
+  if (prevAuth.loginId && prevAuth.password) {
+    try {
+      await apiPost({
+        action: "logout",
+        loginId: prevAuth.loginId,
+        password: prevAuth.password
+      });
+    } catch (e) {
+      // logout cleanup error ignore
+    }
+  }
+}
   </script>
 </body>
 </html>
