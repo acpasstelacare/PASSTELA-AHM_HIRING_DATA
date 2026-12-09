@@ -329,7 +329,35 @@
       }
     }
 
-    async function apiPost(payload, retries = 2) {
+    window.addEventListener("beforeunload", function () {
+  if (typeof SCRIPT_URL !== "undefined" && typeof currentLoginId !== "undefined" && currentLoginId) {
+    const body = JSON.stringify({
+      action: "setInactive",
+      loginId: currentLoginId,
+      password: currentPassword || "",
+      rowNumber: currentRowNumber || ""
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(SCRIPT_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
+    }
+  }
+});
+
+window.addEventListener("beforeunload", function () {
+  if (typeof SCRIPT_URL !== "undefined" && typeof currentLoginId !== "undefined" && currentLoginId) {
+    const body = JSON.stringify({
+      action: "setInactive",
+      loginId: currentLoginId,
+      password: currentPassword || "",
+      rowNumber: currentRowNumber || ""
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(SCRIPT_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
+    }
+  }
+});
+
+async function apiPost(payload, retries = 3) {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 28000);
@@ -343,18 +371,14 @@
       });
       clearTimeout(timer);
       const rawText = await res.text();
-      try {
-        return JSON.parse(rawText);
-      } catch (e) {
-        throw new Error("Server returned non-JSON response.");
-      }
+      return JSON.parse(rawText);
     } catch (err) {
       clearTimeout(timer);
       if (attempt < retries) {
-        await new Promise(resolve => setTimeout(resolve, 1200 + attempt * 800));
+        await new Promise(r => setTimeout(r, 900 + attempt * 700));
         continue;
       }
-      throw err;
+      throw new Error("કનેક્શનમાં થોડી વાર લાગી રહી છે, કૃપા કરીને ફરી Next પર ક્લિક કરો.");
     }
   }
 }
