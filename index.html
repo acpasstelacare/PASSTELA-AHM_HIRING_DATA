@@ -383,15 +383,31 @@
       }
     }
 
-    function doLogout() {
-      sessionAuth = { loginId: "", password: "", operatorName: "" };
-      currentRowNumber = null;
-      currentCleanMobile = "";
-      document.getElementById("password").value = "";
-      document.getElementById("appSection").style.display = "none";
-      document.getElementById("loginCard").style.display = "block";
-      document.getElementById("loginMsg").textContent = "";
+   async function doLogout() {
+  const prevAuth = { ...sessionAuth };
+  const prevRow = currentRowNumber;
+
+  sessionAuth = { loginId: "", password: "", operatorName: "" };
+  currentRowNumber = null;
+  currentCleanMobile = "";
+  document.getElementById("password").value = "";
+  document.getElementById("appSection").style.display = "none";
+  document.getElementById("loginCard").style.display = "block";
+  document.getElementById("loginMsg").textContent = "";
+
+  if (prevAuth.loginId && prevAuth.password) {
+    try {
+      await apiPost({
+        action: "logout",
+        loginId: prevAuth.loginId,
+        password: prevAuth.password,
+        rowNumber: prevRow
+      });
+    } catch (e) {
+      // ignore error
     }
+  }
+}
 
     async function loadNextNumber() {
       const msgEl = document.getElementById("appMsg");
