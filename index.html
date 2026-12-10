@@ -151,6 +151,51 @@
       background: #94a3b8;
       cursor: not-allowed;
     }
+    .retry-btn {
+      background: #0f52ba;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background: #1d4ed8;
+    }
+    .queue-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      color: #1e293b;
+      display: none;
+    }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .clock-pill {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .retry-row {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .req { color: #dc2626; }
     .msg {
       margin-top: 10px;
@@ -184,7 +229,9 @@
       <div class="topbar">
         <div>
           <div id="opNameDisplay" style="font-weight:bold;">Operator</div>
-          <div style="font-size:12px; color:#cbd5e1;">Today Done: <span id="todayDoneCount">0</span></div>
+          <div style="font-size:12px; color:#cbd5e1;">
+            Today Done: <span id="todayDoneCount">0</span> | Queue: <span id="topQueueCount">-</span>
+          </div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
           <span class="badge">WFH</span>
@@ -265,6 +312,19 @@
         <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો (Optional)"></textarea>
 
         <button id="submitBtn" class="primary-btn" onclick="submitFollowUp()">Submit & Next Number</button>
+
+        <!-- REALTIME QUEUE CLOCK + AUTO RETRY + MANUAL RETRY BUTTON -->
+        <div id="queueStatusBox" class="queue-box">
+          <div class="queue-header">
+            <span id="queueStatusText">Queue તૈયાર થઈ રહી છે...</span>
+            <span id="realtimeCountdownClock" class="clock-pill">00:06</span>
+          </div>
+          <div class="retry-row">
+            <span id="retryMetaInfo" style="font-size:12px; color:#475569;">Auto-retry સક્રિય છે</span>
+            <button type="button" id="manualRetryBtn" class="retry-btn" onclick="triggerManualRetry()">↻ Retry Now</button>
+          </div>
+        </div>
+
         <div id="appMsg" class="msg"></div>
       </div>
     </div>
@@ -281,6 +341,68 @@
     };
     let currentRowNumber = null;
     let currentCleanMobile = "";
+    let currentQueueRemaining = null;
+    let currentEstimatedSeconds = 6;
+
+    let countdownInterval = null;
+    let autoRetryTimeout = null;
+    let clockSecondsLeft = 6;
+    let pendingRetryAction = null; // { kind: "next" | "submit", payload: {...} }
+    let retryAttemptCount = 0;
+
+    function formatClockMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function updateQueueBadges(queueRem, estSec) {
+      if (typeof queueRem === "number" && !isNaN(queueRem)) {
+        currentQueueRemaining = queueRem;
+        const topQ = document.getElementById("topQueueCount");
+        if (topQ) topQ.textContent = String(queueRem);
+      }
+      if (typeof estSec === "number" && !isNaN(estSec) && estSec > 0) {
+        currentEstimatedSeconds = estSec;
+      }
+    }
+
+    function startRealtimeClock(seconds, statusText, metaText) {
+      const box = document.getElementById("queueStatusBox");
+      const textEl = document.getElementById("queueStatusText");
+      const clockEl = document.getElementById("realtimeCountdownClock");
+      const metaEl = document.getElementById("retryMetaInfo");
+
+      if (!box || !textEl || !clockEl) return;
+      box.style.display = "block";
+      if (statusText) textEl.textContent = statusText;
+      if (metaEl && metaText) metaEl.textContent = metaText;
+
+      clockSecondsLeft = Math.max(1, Number(seconds) || currentEstimatedSeconds || 6);
+      clockEl.textContent = formatClockMMSS(clockSecondsLeft);
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        clockSecondsLeft = Math.max(1, clockSecondsLeft - 1);
+        clockEl.textContent = formatClockMMSS(clockSecondsLeft);
+      }, 1000);
+    }
+
+    function stopRealtimeClock(hideBox = false) {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      if (autoRetryTimeout) {
+        clearTimeout(autoRetryTimeout);
+        autoRetryTimeout = null;
+      }
+      const box = document.getElementById("queueStatusBox");
+      if (hideBox && box) {
+        box.style.display = "none";
+      }
+    }
 
     function buildSmsTemplate(name, cityArea) {
       const cleanName = (name || "Candidate").trim();
@@ -330,58 +452,52 @@
     }
 
     window.addEventListener("beforeunload", function () {
-  if (typeof SCRIPT_URL !== "undefined" && typeof currentLoginId !== "undefined" && currentLoginId) {
-    const body = JSON.stringify({
-      action: "setInactive",
-      loginId: currentLoginId,
-      password: currentPassword || "",
-      rowNumber: currentRowNumber || ""
-    });
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(SCRIPT_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
-    }
-  }
-});
-
-window.addEventListener("beforeunload", function () {
-  if (typeof SCRIPT_URL !== "undefined" && typeof currentLoginId !== "undefined" && currentLoginId) {
-    const body = JSON.stringify({
-      action: "setInactive",
-      loginId: currentLoginId,
-      password: currentPassword || "",
-      rowNumber: currentRowNumber || ""
-    });
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(SCRIPT_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
-    }
-  }
-});
-
-async function apiPost(payload, retries = 3) {
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 28000);
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        redirect: "follow",
-        signal: controller.signal,
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      clearTimeout(timer);
-      const rawText = await res.text();
-      return JSON.parse(rawText);
-    } catch (err) {
-      clearTimeout(timer);
-      if (attempt < retries) {
-        await new Promise(r => setTimeout(r, 900 + attempt * 700));
-        continue;
+      if (sessionAuth && sessionAuth.loginId && sessionAuth.password) {
+        const body = JSON.stringify({
+          action: "setInactive",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          rowNumber: currentRowNumber || ""
+        });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(SCRIPT_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
+        }
       }
-      throw new Error("કનેક્શનમાં થોડી વાર લાગી રહી છે, કૃપા કરીને ફરી Next પર ક્લિક કરો.");
+    });
+
+    async function singlePostAttempt(payload, attemptTimeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          signal: controller.signal,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        clearTimeout(timer);
+        const rawText = await res.text();
+        return JSON.parse(rawText);
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
     }
-  }
-}
+
+    async function apiPost(payload, retries = 2) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          return await singlePostAttempt(payload, 18000);
+        } catch (err) {
+          if (attempt < retries) {
+            await new Promise(r => setTimeout(r, 900 + attempt * 600));
+            continue;
+          }
+          throw new Error("કનેક્શનમાં થોડી વાર લાગી રહી છે.");
+        }
+      }
+    }
 
     async function doLogin() {
       const loginId = document.getElementById("loginId").value.trim();
@@ -401,7 +517,7 @@ async function apiPost(payload, retries = 3) {
       btn.textContent = "Checking...";
 
       try {
-        const data = await apiPost({ action: "login", loginId, password });
+        const data = await apiPost({ action: "login", loginId, password }, 3);
         if (!data.ok) {
           msgEl.textContent = data.message || "Login નિષ્ફળ થયું.";
           return;
@@ -410,10 +526,12 @@ async function apiPost(payload, retries = 3) {
         sessionAuth = { loginId, password, operatorName: data.operatorName };
         document.getElementById("opNameDisplay").textContent = data.operatorName;
         document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+        updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
+
         document.getElementById("loginCard").style.display = "none";
         document.getElementById("appSection").style.display = "block";
 
-        await loadNextNumber();
+        await loadNextNumber(true);
       } catch (err) {
         msgEl.textContent = "Network Error: " + err.message;
       } finally {
@@ -422,74 +540,177 @@ async function apiPost(payload, retries = 3) {
       }
     }
 
-   async function doLogout() {
-  const prevAuth = { ...sessionAuth };
-  const prevRow = currentRowNumber;
+    async function doLogout() {
+      stopRealtimeClock(true);
+      pendingRetryAction = null;
+      retryAttemptCount = 0;
 
-  sessionAuth = { loginId: "", password: "", operatorName: "" };
-  currentRowNumber = null;
-  currentCleanMobile = "";
-  document.getElementById("password").value = "";
-  document.getElementById("appSection").style.display = "none";
-  document.getElementById("loginCard").style.display = "block";
-  document.getElementById("loginMsg").textContent = "";
+      const prevAuth = { ...sessionAuth };
+      const prevRow = currentRowNumber;
 
-  if (prevAuth.loginId && prevAuth.password) {
-    try {
-      await apiPost({
-        action: "logout",
-        loginId: prevAuth.loginId,
-        password: prevAuth.password,
-        rowNumber: prevRow
-      });
-    } catch (e) {
-      // ignore error
+      sessionAuth = { loginId: "", password: "", operatorName: "" };
+      currentRowNumber = null;
+      currentCleanMobile = "";
+      currentQueueRemaining = null;
+      document.getElementById("password").value = "";
+      document.getElementById("appSection").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+      document.getElementById("loginMsg").textContent = "";
+
+      if (prevAuth.loginId && prevAuth.password) {
+        try {
+          await apiPost({
+            action: "logout",
+            loginId: prevAuth.loginId,
+            password: prevAuth.password,
+            rowNumber: prevRow
+          }, 1);
+        } catch (e) {
+          // ignore cleanup error
+        }
+      }
     }
-  }
-}
 
-    async function loadNextNumber() {
+    function applyNextLeadData(data) {
+      currentRowNumber = data.rowNumber;
+      currentCleanMobile = data.cleanMobile || String(data.mobile).replace(/[^0-9]/g, "").slice(-10);
+
+      document.getElementById("mobileDisplay").textContent = data.mobile;
+      document.getElementById("candName").value = data.name || "";
+      document.getElementById("candCityArea").value = data.cityArea || "";
+      setSelectValueOrCustom("candGender", data.gender || "");
+      setSelectValueOrCustom("candService", data.service || "");
+      document.getElementById("followUpStatus").value = "";
+      document.getElementById("remarks").value = "";
+      document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+      updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
+
+      refreshContactLinks();
+      document.getElementById("appMsg").textContent = "";
+      document.getElementById("submitBtn").disabled = false;
+      stopRealtimeClock(true);
+      pendingRetryAction = null;
+      retryAttemptCount = 0;
+    }
+
+    async function loadNextNumber(isFreshStart = true) {
+      if (isFreshStart) {
+        retryAttemptCount = 0;
+        if (autoRetryTimeout) {
+          clearTimeout(autoRetryTimeout);
+          autoRetryTimeout = null;
+        }
+      }
+
+      const payload = {
+        action: "getNextNumber",
+        loginId: sessionAuth.loginId,
+        password: sessionAuth.password
+      };
+      pendingRetryAction = { kind: "next", payload };
+
       const msgEl = document.getElementById("appMsg");
       const submitBtn = document.getElementById("submitBtn");
       msgEl.className = "msg";
-      msgEl.textContent = "નવો number લોડ થઈ રહ્યો છે...";
+      msgEl.textContent = "";
       submitBtn.disabled = true;
 
-      try {
-        const data = await apiPost({
-          action: "getNextNumber",
-          loginId: sessionAuth.loginId,
-          password: sessionAuth.password
-        });
+      const qLabel = typeof currentQueueRemaining === "number" ? `Queue: ${currentQueueRemaining}` : "Queue sync";
+      startRealtimeClock(
+        currentEstimatedSeconds,
+        retryAttemptCount === 0
+          ? `નવો number લોડ થઈ રહ્યો છે (${qLabel})...`
+          : `સર્વર વ્યસ્ત/ધીમું છે — Auto Retry #${retryAttemptCount} (${qLabel})...`,
+        "Timeout નહીં થાય — આપોઆપ retry ચાલુ છે"
+      );
 
-        if (!data.ok) {
+      try {
+        const data = await singlePostAttempt(payload, 15000);
+        updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
+
+        if (data && data.ok) {
+          applyNextLeadData(data);
+          return;
+        }
+
+        const errText = (data && data.message) ? String(data.message) : "";
+        if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી")) {
           currentRowNumber = null;
           currentCleanMobile = "";
           document.getElementById("mobileDisplay").textContent = "-";
           refreshContactLinks();
-          msgEl.className = "msg err";
-          msgEl.textContent = data.message || "નંબર મળ્યો નથી.";
+          stopRealtimeClock(false);
+          startRealtimeClock(0, errText, "આજનો quota પૂરો થયો");
+          document.getElementById("realtimeCountdownClock").textContent = "00:00";
+          if (countdownInterval) clearInterval(countdownInterval);
           return;
         }
 
-        currentRowNumber = data.rowNumber;
-        currentCleanMobile = data.cleanMobile || String(data.mobile).replace(/[^0-9]/g, "").slice(-10);
-
-        document.getElementById("mobileDisplay").textContent = data.mobile;
-        document.getElementById("candName").value = data.name || "";
-        document.getElementById("candCityArea").value = data.cityArea || "";
-        setSelectValueOrCustom("candGender", data.gender || "");
-        setSelectValueOrCustom("candService", data.service || "");
-        document.getElementById("followUpStatus").value = "";
-        document.getElementById("remarks").value = "";
-        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
-
-        refreshContactLinks();
-        msgEl.textContent = "";
-        submitBtn.disabled = false;
+        // અન્ય કોઈ error/busy હોય તો automatic retry
+        retryAttemptCount++;
+        const nextEst = data && typeof data.estimatedSeconds === "number" ? data.estimatedSeconds : 5;
+        startRealtimeClock(
+          nextEst,
+          `ફરી પ્રયત્ન થઈ રહ્યો છે (Auto Retry #${retryAttemptCount})...`,
+          errText || "સર્વર પ્રતિસાદની રાહ જોવાઈ રહી છે"
+        );
+        autoRetryTimeout = setTimeout(() => loadNextNumber(false), 1200);
       } catch (err) {
-        msgEl.className = "msg err";
-        msgEl.textContent = "Error: " + err.message;
+        retryAttemptCount++;
+        startRealtimeClock(
+          currentEstimatedSeconds,
+          `કનેક્શન sync થઈ રહ્યું છે (Auto Retry #${retryAttemptCount})...`,
+          "કોઈ timeout error નથી — ફરી પ્રયત્ન ચાલુ છે"
+        );
+        autoRetryTimeout = setTimeout(() => loadNextNumber(false), 1200);
+      }
+    }
+
+    async function executeSubmitAttempt(payload) {
+      const msgEl = document.getElementById("appMsg");
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      msgEl.className = "msg";
+      msgEl.textContent = "";
+
+      const qLabel = typeof currentQueueRemaining === "number" ? `Queue: ${currentQueueRemaining}` : "Queue sync";
+      startRealtimeClock(
+        currentEstimatedSeconds,
+        retryAttemptCount === 0
+          ? `Follow-up save થઈ રહ્યું છે (${qLabel})...`
+          : `Save માટે Auto Retry #${retryAttemptCount} ચાલુ છે (${qLabel})...`,
+        "Timeout નહીં થાય — save પૂર્ણ થયા પછી નવો number આવશે"
+      );
+
+      try {
+        const res = await singlePostAttempt(payload, 15000);
+        updateQueueBadges(res.queueRemaining, res.estimatedSeconds);
+
+        if (res && res.ok) {
+          document.getElementById("todayDoneCount").textContent = res.todayCompleted || 0;
+          msgEl.className = "msg ok";
+          msgEl.textContent = "Save થયું! Next number લોડ થાય છે...";
+          retryAttemptCount = 0;
+          await loadNextNumber(true);
+          return;
+        }
+
+        const errText = (res && res.message) ? String(res.message) : "";
+        retryAttemptCount++;
+        startRealtimeClock(
+          currentEstimatedSeconds,
+          `Save ફરી પ્રયત્ન થઈ રહ્યો છે (Auto Retry #${retryAttemptCount})...`,
+          errText || "સર્વર પર ફરી પ્રયત્ન થઈ રહ્યો છે"
+        );
+        autoRetryTimeout = setTimeout(() => executeSubmitAttempt(payload), 1200);
+      } catch (err) {
+        retryAttemptCount++;
+        startRealtimeClock(
+          currentEstimatedSeconds,
+          `કનેક્શન/સર્વર sync થઈ રહ્યું છે (Auto Retry #${retryAttemptCount})...`,
+          "કોઈ timeout error નથી — save ફરી પ્રયત્ન ચાલુ છે"
+        );
+        autoRetryTimeout = setTimeout(() => executeSubmitAttempt(payload), 1200);
       }
     }
 
@@ -502,7 +723,6 @@ async function apiPost(payload, retries = 3) {
       const service = document.getElementById("candService").value.trim();
       const remarks = document.getElementById("remarks").value.trim();
       const msgEl = document.getElementById("appMsg");
-      const submitBtn = document.getElementById("submitBtn");
 
       if (!currentRowNumber) {
         msgEl.className = "msg err";
@@ -517,64 +737,44 @@ async function apiPost(payload, retries = 3) {
         return;
       }
 
-      submitBtn.disabled = true;
-      msgEl.className = "msg";
-      msgEl.textContent = "Save થઈ રહ્યું છે...";
+      retryAttemptCount = 0;
+      if (autoRetryTimeout) {
+        clearTimeout(autoRetryTimeout);
+        autoRetryTimeout = null;
+      }
 
-      try {
-        const res = await apiPost({
-          action: "submitFollowUp",
-          loginId: sessionAuth.loginId,
-          password: sessionAuth.password,
-          rowNumber: currentRowNumber,
-          followUpStatus,
-          name,
-          cityArea,
-          gender,
-          service,
-          remarks
-        });
+      const payload = {
+        action: "submitFollowUp",
+        loginId: sessionAuth.loginId,
+        password: sessionAuth.password,
+        rowNumber: currentRowNumber,
+        followUpStatus,
+        name,
+        cityArea,
+        gender,
+        service,
+        remarks
+      };
+      pendingRetryAction = { kind: "submit", payload };
 
-        if (!res.ok) {
-          msgEl.className = "msg err";
-          msgEl.textContent = res.message || "Save કરવામાં ભૂલ થઈ.";
-          submitBtn.disabled = false;
-          return;
-        }
+      await executeSubmitAttempt(payload);
+    }
 
-        document.getElementById("todayDoneCount").textContent = res.todayCompleted || 0;
-        msgEl.className = "msg ok";
-        msgEl.textContent = "Save થયું! Next number લોડ થાય છે...";
+    function triggerManualRetry() {
+      if (!pendingRetryAction) return;
+      if (autoRetryTimeout) {
+        clearTimeout(autoRetryTimeout);
+        autoRetryTimeout = null;
+      }
+      retryAttemptCount = 1;
+      startRealtimeClock(3, "તાત્કાલિક Retry શરૂ થઈ રહ્યું છે...", "Manual Retry triggered");
 
-        await loadNextNumber();
-      } catch (err) {
-        msgEl.className = "msg err";
-        msgEl.textContent = "Submit Error: " + err.message;
-        submitBtn.disabled = false;
+      if (pendingRetryAction.kind === "submit") {
+        executeSubmitAttempt(pendingRetryAction.payload);
+      } else {
+        loadNextNumber(false);
       }
     }
-async function doLogout() {
-  const prevAuth = { ...sessionAuth };
-  sessionAuth = { loginId: "", password: "", operatorName: "" };
-  currentRowNumber = null;
-  currentCleanMobile = "";
-  document.getElementById("password").value = "";
-  document.getElementById("appSection").style.display = "none";
-  document.getElementById("loginCard").style.display = "block";
-  document.getElementById("loginMsg").textContent = "";
-
-  if (prevAuth.loginId && prevAuth.password) {
-    try {
-      await apiPost({
-        action: "logout",
-        loginId: prevAuth.loginId,
-        password: prevAuth.password
-      });
-    } catch (e) {
-      // logout cleanup error ignore
-    }
-  }
-}
   </script>
 </body>
 </html>
