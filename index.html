@@ -23,12 +23,12 @@
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
       margin-bottom: 14px;
     }
-    h2 {
+    h2, h3 {
       margin: 0 0 14px 0;
-      font-size: 20px;
-      text-align: center;
       color: #1e293b;
     }
+    h2 { font-size: 20px; text-align: center; }
+    h3 { font-size: 17px; }
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -65,6 +65,18 @@
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
+    }
+    .update-entry-btn {
+      width: 100%;
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 12px;
     }
     label {
       display: block;
@@ -145,6 +157,16 @@
       border-radius: 8px;
       text-align: center;
     }
+    .repeat-box {
+      background: #fefce8;
+      border: 1.5px solid #facc15;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .repeat-box select {
+      margin-bottom: 0;
+    }
     .primary-btn {
       width: 100%;
       background: #2563eb;
@@ -159,6 +181,16 @@
     .primary-btn:disabled {
       background: #94a3b8;
       cursor: not-allowed;
+    }
+    .secondary-btn {
+      background: #475569;
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
     }
     .retry-btn {
       background: #0f52ba;
@@ -212,6 +244,49 @@
     }
     .err { color: #dc2626; }
     .ok { color: #16a34a; }
+
+    /* UPDATE ENTRY MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 999;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      max-width: 460px;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .close-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lookup-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lookup-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
   </style>
 </head>
 <body>
@@ -248,8 +323,11 @@
         </div>
       </div>
 
+      <button type="button" class="update-entry-btn" onclick="openUpdateEntryModal()">
+        ✏️ Update Entry (આજની Submitted Entry બદલો)
+      </button>
+
       <div class="card">
-        <!-- 1. MOBILE NUMBER (ONLY PRE-FILLED FIELD) -->
         <div class="mobile-box">
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
           <div id="mobileDisplay" class="mobile-number-display">-</div>
@@ -259,7 +337,6 @@
           </div>
         </div>
 
-        <!-- ALL BELOW FIELDS START BLANK FOR OPERATOR TO FILL -->
         <label for="candName">Name</label>
         <input type="text" id="candName" placeholder="નામ દાખલ કરો" oninput="refreshContactLinks()" />
 
@@ -313,6 +390,14 @@
           <option value="NOT APPLICABLE">NOT APPLICABLE</option>
         </select>
 
+        <div class="repeat-box">
+          <label for="repeatTodayChoice">આજના દિવસમાં તમે આને ફરી call કરવા માંગો છો?</label>
+          <select id="repeatTodayChoice">
+            <option value="NO">NO (આજે ફરી repeat નહીં થાય)</option>
+            <option value="YES">YES (આજના બધા numbers પૂરા થાય પછી repeat થશે)</option>
+          </select>
+        </div>
+
         <label for="remarks">Remarks</label>
         <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો (Optional)"></textarea>
 
@@ -335,6 +420,92 @@
 
   </div>
 
+  <!-- UPDATE ENTRY MODAL -->
+  <div id="updateEntryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Update Entry (આજની Entry)</h3>
+        <button type="button" class="close-btn" onclick="closeUpdateEntryModal()">✕</button>
+      </div>
+
+      <label for="lookupMobileInput">Mobile Number નાખો</label>
+      <div class="lookup-row">
+        <input type="text" id="lookupMobileInput" placeholder="10-અંકનો Mobile Number" />
+        <button type="button" id="lookupBtn" class="secondary-btn" onclick="lookupTodayEntry()">શોધો</button>
+      </div>
+      <div id="lookupMsg" class="msg err"></div>
+
+      <div id="updateEntryFormArea" style="display:none; margin-top:12px;">
+        <input type="hidden" id="updSheetRowNumber" />
+        <input type="hidden" id="updCleanMobile" />
+
+        <label for="updCandidateName">Candidate Name</label>
+        <input type="text" id="updCandidateName" />
+
+        <label for="updCityArea">City / Area</label>
+        <input type="text" id="updCityArea" />
+
+        <div class="grid-2">
+          <div>
+            <label for="updGender">Gender</label>
+            <select id="updGender">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+            </select>
+          </div>
+          <div>
+            <label for="updService">Service</label>
+            <select id="updService">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="CT">CT</option>
+              <option value="NR">NR</option>
+              <option value="COMBO">COMBO</option>
+              <option value="PHY">PHY</option>
+              <option value="DR">DR</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="updFollowUpStatus">Follow Up Status <span class="req">*</span></label>
+        <select id="updFollowUpStatus">
+          <option value="">-- Status પસંદ કરો --</option>
+          <option value="NOT CONNECTED">NOT CONNECTED</option>
+          <option value="LOST - INVALID NUMBER">LOST - INVALID NUMBER</option>
+          <option value="INCOMMING STOPPED">INCOMMING STOPPED</option>
+          <option value="RINGING">RINGING</option>
+          <option value="ASK SOMEBODY">ASK SOMEBODY</option>
+          <option value="ON DUTY">ON DUTY</option>
+          <option value="READY FOR INTERVIEW">READY FOR INTERVIEW</option>
+          <option value="INTERESTED AFTER FEW DAYS">INTERESTED AFTER FEW DAYS</option>
+          <option value="LOST DUE TO AREA / CITY">LOST DUE TO AREA / CITY</option>
+          <option value="LOST REQUIRED COUPLE DUTY">LOST REQUIRED COUPLE DUTY</option>
+          <option value="HOUSE HOLD WORK">HOUSE HOLD WORK</option>
+          <option value="NEED BABY CARE WORK ONLY">NEED BABY CARE WORK ONLY</option>
+          <option value="LOST DUE TO O PER WORK">LOST DUE TO O PER WORK</option>
+          <option value="LOST HIGH SALARY REQUIRED">LOST HIGH SALARY REQUIRED</option>
+          <option value="INTERESTED IN COMBO WORK">INTERESTED IN COMBO WORK</option>
+          <option value="CALL BACK">CALL BACK</option>
+          <option value="NOT AVAILABLE">NOT AVAILABLE</option>
+          <option value="CALL BUSY">CALL BUSY</option>
+          <option value="NOT APPLICABLE">NOT APPLICABLE</option>
+        </select>
+
+        <label for="updRepeatToday">આજના દિવસમાં ફરી call કરવો છે?</label>
+        <select id="updRepeatToday">
+          <option value="NO">NO</option>
+          <option value="YES">YES</option>
+        </select>
+
+        <label for="updRemarks">Remarks</label>
+        <textarea id="updRemarks" rows="2"></textarea>
+
+        <button type="button" id="saveUpdateBtn" class="primary-btn" onclick="saveUpdatedTodayEntry()">Save Updated Entry</button>
+        <div id="updSaveMsg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKt4DsMiRapt28xo5h6HHvFL2GiDORdp2ELvfqOMjZ73r40tGHU7t_1dGlgt2CJIe4uA/exec";
     const POCKET_SIZE = 5;
@@ -349,7 +520,7 @@
     let currentLead = null;
     let currentRawMobile = "";
     let currentCleanMobile = "";
-    let submittedMobilesToday = new Set();
+    let sessionShownMobiles = new Set();
     let currentQueueRemaining = null;
     let currentEstimatedSeconds = 3;
 
@@ -365,6 +536,7 @@
       document.getElementById("candGender").value = "";
       document.getElementById("candService").value = "";
       document.getElementById("followUpStatus").value = "";
+      document.getElementById("repeatTodayChoice").value = "NO";
       document.getElementById("remarks").value = "";
     }
 
@@ -521,7 +693,7 @@
         currentLead = null;
         currentRawMobile = "";
         currentCleanMobile = "";
-        submittedMobilesToday.clear();
+        sessionShownMobiles.clear();
         clearFormFields();
 
         document.getElementById("opNameDisplay").textContent = data.operatorName;
@@ -550,7 +722,7 @@
       currentLead = null;
       currentRawMobile = "";
       currentCleanMobile = "";
-      submittedMobilesToday.clear();
+      sessionShownMobiles.clear();
       clearFormFields();
       updatePocketBadge();
 
@@ -570,28 +742,32 @@
       }
     }
 
-   function showLeadOnScreen(lead) {
-  if (!lead) return;
-  currentLead = lead;
-  currentRawMobile = lead.mobile || "";
-  currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
+    function showLeadOnScreen(lead) {
+      if (!lead) return;
+      currentLead = lead;
+      currentRawMobile = lead.mobile || "";
+      currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
+      if (currentCleanMobile) {
+        sessionShownMobiles.add(currentCleanMobile);
+      }
 
-  document.getElementById("mobileDisplay").textContent = lead.mobile;
+      document.getElementById("mobileDisplay").textContent = lead.mobile;
 
-  // 1st time હોય તો blank રહેશે, repeat હોય તો જૂનો data prefill થશે (અને બદલી શકાશે)
-  document.getElementById("candName").value = lead.name || "";
-  document.getElementById("candCityArea").value = lead.cityArea || "";
-  document.getElementById("candGender").value = lead.gender || "";
-  document.getElementById("candService").value = lead.service || "";
+      // અગાઉ entry થયેલી હોય તો Name, City/Area, Gender, Service prefill (અને editable)
+      document.getElementById("candName").value = lead.name || "";
+      document.getElementById("candCityArea").value = lead.cityArea || "";
+      document.getElementById("candGender").value = lead.gender || "";
+      document.getElementById("candService").value = lead.service || "";
 
-  // Follow Up Status અને Remarks ક્યારેય prefill નહીં થાય — હંમેશા blank
-  document.getElementById("followUpStatus").value = "";
-  document.getElementById("remarks").value = "";
+      // Follow Up Status અને Remarks હંમેશા blank; Repeat choice default NO
+      document.getElementById("followUpStatus").value = "";
+      document.getElementById("remarks").value = "";
+      document.getElementById("repeatTodayChoice").value = "NO";
 
-  refreshContactLinks();
-  updatePocketBadge();
-  document.getElementById("submitBtn").disabled = false;
-}
+      refreshContactLinks();
+      updatePocketBadge();
+      document.getElementById("submitBtn").disabled = false;
+    }
 
     async function refillFiveNumberPocket(activateFirstImmediately = false, isFreshStart = true) {
       if (isRefillingPocket && !isFreshStart) return;
@@ -605,7 +781,7 @@
         }
       }
 
-      const skipList = Array.from(submittedMobilesToday);
+      const skipList = Array.from(sessionShownMobiles);
       if (currentCleanMobile) skipList.push(currentCleanMobile);
       for (let i = 0; i < leadPocket.length; i++) {
         if (leadPocket[i] && leadPocket[i].cleanMobile) skipList.push(leadPocket[i].cleanMobile);
@@ -640,7 +816,6 @@
           for (let i = 0; i < data.leads.length; i++) {
             const item = data.leads[i];
             const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
-            if (submittedMobilesToday.has(m10)) continue;
             const alreadyInPocket = leadPocket.some(x => x.cleanMobile === m10);
             const isCurrent = currentLead && currentLead.cleanMobile === m10;
             if (!alreadyInPocket && !isCurrent) {
@@ -706,25 +881,24 @@
     }
 
     async function backgroundSaveFollowUp(savePayload) {
-  const msgEl = document.getElementById("appMsg");
-  try {
-    const res = await singlePostAttempt(savePayload, 15000);
-    if (res && res.ok) {
-      if (typeof res.todayCompleted === "number") {
-        document.getElementById("todayDoneCount").textContent = res.todayCompleted;
+      const msgEl = document.getElementById("appMsg");
+      try {
+        const res = await singlePostAttempt(savePayload, 15000);
+        if (res && res.ok) {
+          if (typeof res.todayCompleted === "number") {
+            document.getElementById("todayDoneCount").textContent = res.todayCompleted;
+          }
+          msgEl.className = "msg ok";
+          msgEl.textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
+          return;
+        }
+        msgEl.className = "msg err";
+        msgEl.textContent = (res && res.message) ? res.message : "Save થવામાં ભૂલ થઈ.";
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Save Request Error: " + (err && err.message ? err.message : "ફરી પ્રયત્ન કરો.");
       }
-      msgEl.className = "msg ok";
-      msgEl.textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
-      return;
     }
-
-    msgEl.className = "msg err";
-    msgEl.textContent = (res && res.message) ? res.message : "RAW_FOLLOWUP_LOG માં save થવામાં ભૂલ થઈ.";
-  } catch (err) {
-    msgEl.className = "msg err";
-    msgEl.textContent = "Save Request Error: " + (err && err.message ? err.message : "URL / Deployment ચકાસો.");
-  }
-}
 
     async function submitFollowUp() {
       const statusEl = document.getElementById("followUpStatus");
@@ -733,6 +907,7 @@
       const cityArea = document.getElementById("candCityArea").value.trim();
       const gender = document.getElementById("candGender").value.trim();
       const service = document.getElementById("candService").value.trim();
+      const repeatToday = document.getElementById("repeatTodayChoice").value.trim();
       const remarks = document.getElementById("remarks").value.trim();
       const msgEl = document.getElementById("appMsg");
 
@@ -751,7 +926,6 @@
 
       const savedMobile = currentRawMobile;
       const savedCleanMobile = currentCleanMobile;
-      submittedMobilesToday.add(savedCleanMobile);
 
       const savePayload = {
         action: "submitFollowUp",
@@ -764,14 +938,13 @@
         gender,
         service,
         remarks,
-        name
+        name,
+        repeatToday
       };
 
-      // 1. તરત જ બધા form fields blank કરો અને RAW_FOLLOWUP_LOG માં save કરો
       clearFormFields();
       backgroundSaveFollowUp(savePayload);
 
-      // 2. Pocket માંથી તરત નવો allotted number screen પર બતાવો
       currentLead = null;
       currentRawMobile = "";
       currentCleanMobile = "";
@@ -801,6 +974,134 @@
       isRefillingPocket = false;
       retryAttemptCount = 1;
       refillFiveNumberPocket(!currentLead, true);
+    }
+
+    // ==========================================
+    // UPDATE ENTRY MODAL FUNCTIONS
+    // ==========================================
+    function openUpdateEntryModal() {
+      document.getElementById("lookupMobileInput").value = currentCleanMobile || "";
+      document.getElementById("lookupMsg").textContent = "";
+      document.getElementById("updSaveMsg").textContent = "";
+      document.getElementById("updateEntryFormArea").style.display = "none";
+      document.getElementById("updateEntryModal").style.display = "block";
+    }
+
+    function closeUpdateEntryModal() {
+      document.getElementById("updateEntryModal").style.display = "none";
+    }
+
+    async function lookupTodayEntry() {
+      const mobInput = document.getElementById("lookupMobileInput").value.trim();
+      const msgEl = document.getElementById("lookupMsg");
+      const btn = document.getElementById("lookupBtn");
+      const formArea = document.getElementById("updateEntryFormArea");
+
+      msgEl.className = "msg err";
+      msgEl.textContent = "";
+      document.getElementById("updSaveMsg").textContent = "";
+      formArea.style.display = "none";
+
+      if (!mobInput) {
+        msgEl.textContent = "કૃપા કરીને Mobile Number નાખો.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "શોધે છે...";
+
+      try {
+        const res = await singlePostAttempt({
+          action: "lookupTodayEntry",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          mobile: mobInput
+        }, 15000);
+
+        if (!res || !res.ok) {
+          msgEl.textContent = (res && res.message) ? res.message : "Entry મળી નથી.";
+          return;
+        }
+
+        document.getElementById("updSheetRowNumber").value = res.sheetRowNumber || "";
+        document.getElementById("updCleanMobile").value = res.cleanMobile || mobInput;
+        document.getElementById("updCandidateName").value = res.candidateName || "";
+        document.getElementById("updCityArea").value = res.cityArea || "";
+        document.getElementById("updGender").value = res.gender || "";
+        document.getElementById("updService").value = res.service || "";
+        document.getElementById("updFollowUpStatus").value = res.followUpStatus || "";
+        document.getElementById("updRepeatToday").value = res.repeatToday || "NO";
+        document.getElementById("updRemarks").value = res.remarks || "";
+
+        formArea.style.display = "block";
+        msgEl.className = "msg ok";
+        msgEl.textContent = "આજની entry મળી ગઈ — જરૂરી ફેરફાર કરીને Save કરો.";
+      } catch (err) {
+        msgEl.textContent = "Lookup Error: ફરી પ્રયત્ન કરો.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "શોધો";
+      }
+    }
+
+    async function saveUpdatedTodayEntry() {
+      const updSaveMsg = document.getElementById("updSaveMsg");
+      const btn = document.getElementById("saveUpdateBtn");
+
+      const sheetRowNumber = Number(document.getElementById("updSheetRowNumber").value);
+      const mobile = document.getElementById("updCleanMobile").value.trim();
+      const candidateName = document.getElementById("updCandidateName").value.trim();
+      const cityArea = document.getElementById("updCityArea").value.trim();
+      const gender = document.getElementById("updGender").value.trim();
+      const service = document.getElementById("updService").value.trim();
+      const followUpStatus = document.getElementById("updFollowUpStatus").value.trim();
+      const repeatToday = document.getElementById("updRepeatToday").value.trim();
+      const remarks = document.getElementById("updRemarks").value.trim();
+
+      updSaveMsg.className = "msg err";
+      updSaveMsg.textContent = "";
+
+      if (!followUpStatus) {
+        updSaveMsg.textContent = "Follow Up Status ફરજિયાત પસંદ કરવો પડશે.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        const res = await singlePostAttempt({
+          action: "updateTodayEntry",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          sheetRowNumber,
+          mobile,
+          name: candidateName,
+          candidateName,
+          cityArea,
+          gender,
+          service,
+          followUpStatus,
+          repeatToday,
+          remarks
+        }, 15000);
+
+        if (!res || !res.ok) {
+          updSaveMsg.textContent = (res && res.message) ? res.message : "Update કરવામાં ભૂલ થઈ.";
+          return;
+        }
+
+        updSaveMsg.className = "msg ok";
+        updSaveMsg.textContent = res.message || "Entry update થઈ ગઈ.";
+        setTimeout(() => {
+          closeUpdateEntryModal();
+        }, 900);
+      } catch (err) {
+        updSaveMsg.textContent = "Update Request Error: ફરી પ્રયત્ન કરો.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Updated Entry";
+      }
     }
   </script>
 </body>
