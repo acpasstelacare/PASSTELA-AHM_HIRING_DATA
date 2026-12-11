@@ -570,19 +570,28 @@
       }
     }
 
-    function showLeadOnScreen(lead) {
-      if (!lead) return;
-      currentLead = lead;
-      currentRawMobile = lead.mobile || "";
-      currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
+   function showLeadOnScreen(lead) {
+  if (!lead) return;
+  currentLead = lead;
+  currentRawMobile = lead.mobile || "";
+  currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
 
-      // ફક્ત Mobile Number બતાવો; બાકીના બધા fields blank રાખો જેથી operator ભરી શકે
-      document.getElementById("mobileDisplay").textContent = lead.mobile;
-      clearFormFields();
-      refreshContactLinks();
-      updatePocketBadge();
-      document.getElementById("submitBtn").disabled = false;
-    }
+  document.getElementById("mobileDisplay").textContent = lead.mobile;
+
+  // 1st time હોય તો blank રહેશે, repeat હોય તો જૂનો data prefill થશે (અને બદલી શકાશે)
+  document.getElementById("candName").value = lead.name || "";
+  document.getElementById("candCityArea").value = lead.cityArea || "";
+  document.getElementById("candGender").value = lead.gender || "";
+  document.getElementById("candService").value = lead.service || "";
+
+  // Follow Up Status અને Remarks ક્યારેય prefill નહીં થાય — હંમેશા blank
+  document.getElementById("followUpStatus").value = "";
+  document.getElementById("remarks").value = "";
+
+  refreshContactLinks();
+  updatePocketBadge();
+  document.getElementById("submitBtn").disabled = false;
+}
 
     async function refillFiveNumberPocket(activateFirstImmediately = false, isFreshStart = true) {
       if (isRefillingPocket && !isFreshStart) return;
