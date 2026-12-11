@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WFH Operator Calling & Follow-Up (5-Number Pocket)</title>
+  <title>WFH Operator Calling & Follow-Up</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body {
@@ -239,7 +239,7 @@
             <span id="pocketBadge" class="pocket-pill">Pocket: 0/5</span>
           </div>
           <div style="font-size:12px; color:#cbd5e1;">
-            Today Done: <span id="todayDoneCount">0</span> | Queue: <span id="topQueueCount">-</span>
+            Today Done: <span id="todayDoneCount">0</span> | Remaining: <span id="topQueueCount">-</span>
           </div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
@@ -249,6 +249,7 @@
       </div>
 
       <div class="card">
+        <!-- 1. MOBILE NUMBER (ONLY PRE-FILLED FIELD) -->
         <div class="mobile-box">
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
           <div id="mobileDisplay" class="mobile-number-display">-</div>
@@ -258,11 +259,12 @@
           </div>
         </div>
 
+        <!-- ALL BELOW FIELDS START BLANK FOR OPERATOR TO FILL -->
         <label for="candName">Name</label>
-        <input type="text" id="candName" placeholder="નામ (જો જરૂર હોય તો લખો/બદલો)" oninput="refreshContactLinks()" />
+        <input type="text" id="candName" placeholder="નામ દાખલ કરો" oninput="refreshContactLinks()" />
 
         <label for="candCityArea">City / Area</label>
-        <input type="text" id="candCityArea" placeholder="City / Area (જો શીટમાં હોય તો આવશે, બદલી શકાય)" oninput="refreshContactLinks()" />
+        <input type="text" id="candCityArea" placeholder="City / Area દાખલ કરો" oninput="refreshContactLinks()" />
 
         <div class="grid-2">
           <div>
@@ -318,11 +320,11 @@
 
         <div id="queueStatusBox" class="queue-box">
           <div class="queue-header">
-            <span id="queueStatusText">5-Number Pocket તૈયાર થઈ રહ્યું છે...</span>
-            <span id="realtimeCountdownClock" class="clock-pill">00:06</span>
+            <span id="queueStatusText">Numbers લોડ થઈ રહ્યા છે...</span>
+            <span id="realtimeCountdownClock" class="clock-pill">00:03</span>
           </div>
           <div class="retry-row">
-            <span id="retryMetaInfo" style="font-size:12px; color:#475569;">Auto-retry સક્રિય છે</span>
+            <span id="retryMetaInfo" style="font-size:12px; color:#475569;">Allotted numbers check</span>
             <button type="button" id="manualRetryBtn" class="retry-btn" onclick="triggerManualRetry()">↻ Retry Now</button>
           </div>
         </div>
@@ -343,19 +345,28 @@
       operatorName: ""
     };
 
-    let leadPocket = []; // 5 numbers pocket
+    let leadPocket = [];
     let currentLead = null;
-    let currentRowNumber = null;
+    let currentRawMobile = "";
     let currentCleanMobile = "";
+    let submittedMobilesToday = new Set();
     let currentQueueRemaining = null;
-    let currentEstimatedSeconds = 6;
+    let currentEstimatedSeconds = 3;
 
     let countdownInterval = null;
     let autoRetryTimeout = null;
-    let clockSecondsLeft = 6;
-    let pendingRetryAction = null;
+    let clockSecondsLeft = 3;
     let retryAttemptCount = 0;
     let isRefillingPocket = false;
+
+    function clearFormFields() {
+      document.getElementById("candName").value = "";
+      document.getElementById("candCityArea").value = "";
+      document.getElementById("candGender").value = "";
+      document.getElementById("candService").value = "";
+      document.getElementById("followUpStatus").value = "";
+      document.getElementById("remarks").value = "";
+    }
 
     function updatePocketBadge() {
       const badge = document.getElementById("pocketBadge");
@@ -376,7 +387,7 @@
       if (typeof queueRem === "number" && !isNaN(queueRem)) {
         currentQueueRemaining = queueRem;
         const topQ = document.getElementById("topQueueCount");
-        if (topQ) topQ.textContent = String(queueRem);
+        if (topQ) topQ.textContent = String(queueRem + leadPocket.length);
       }
       if (typeof estSec === "number" && !isNaN(estSec) && estSec > 0) {
         currentEstimatedSeconds = estSec;
@@ -394,14 +405,16 @@
       if (statusText) textEl.textContent = statusText;
       if (metaEl && metaText) metaEl.textContent = metaText;
 
-      clockSecondsLeft = Math.max(1, Number(seconds) || currentEstimatedSeconds || 6);
+      clockSecondsLeft = Math.max(0, Number(seconds) || 0);
       clockEl.textContent = formatClockMMSS(clockSecondsLeft);
 
       if (countdownInterval) clearInterval(countdownInterval);
-      countdownInterval = setInterval(() => {
-        clockSecondsLeft = Math.max(1, clockSecondsLeft - 1);
-        clockEl.textContent = formatClockMMSS(clockSecondsLeft);
-      }, 1000);
+      if (clockSecondsLeft > 0) {
+        countdownInterval = setInterval(() => {
+          clockSecondsLeft = Math.max(1, clockSecondsLeft - 1);
+          clockEl.textContent = formatClockMMSS(clockSecondsLeft);
+        }, 1000);
+      }
     }
 
     function stopRealtimeClock(hideBox = false) {
@@ -446,39 +459,12 @@
       smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(smsBody)}`);
     }
 
-    function setSelectValueOrCustom(selectId, rawVal) {
-      const sel = document.getElementById(selectId);
-      const clean = String(rawVal || "").trim().toUpperCase();
-      if (!clean) {
-        sel.value = "";
-        return;
-      }
-      const matched = Array.from(sel.options).find(opt => opt.value.toUpperCase() === clean);
-      if (matched) {
-        sel.value = matched.value;
-      } else {
-        const customOpt = document.createElement("option");
-        customOpt.value = clean;
-        customOpt.textContent = clean;
-        customOpt.dataset.custom = "true";
-        sel.appendChild(customOpt);
-        sel.value = clean;
-      }
-    }
-
     window.addEventListener("beforeunload", function () {
       if (sessionAuth && sessionAuth.loginId && sessionAuth.password) {
-        const pocketRows = [];
-        if (currentRowNumber) pocketRows.push(currentRowNumber);
-        for (let i = 0; i < leadPocket.length; i++) {
-          if (leadPocket[i] && leadPocket[i].rowNumber) pocketRows.push(leadPocket[i].rowNumber);
-        }
         const body = JSON.stringify({
           action: "setInactive",
           loginId: sessionAuth.loginId,
-          password: sessionAuth.password,
-          rowNumber: currentRowNumber || "",
-          pocketRowNumbers: pocketRows
+          password: sessionAuth.password
         });
         if (navigator.sendBeacon) {
           navigator.sendBeacon(SCRIPT_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
@@ -506,20 +492,6 @@
       }
     }
 
-    async function apiPost(payload, retries = 2) {
-      for (let attempt = 0; attempt <= retries; attempt++) {
-        try {
-          return await singlePostAttempt(payload, 18000);
-        } catch (err) {
-          if (attempt < retries) {
-            await new Promise(r => setTimeout(r, 900 + attempt * 600));
-            continue;
-          }
-          throw new Error("કનેક્શનમાં થોડી વાર લાગી રહી છે.");
-        }
-      }
-    }
-
     async function doLogin() {
       const loginId = document.getElementById("loginId").value.trim();
       const password = document.getElementById("password").value.trim();
@@ -538,7 +510,7 @@
       btn.textContent = "Checking...";
 
       try {
-        const data = await apiPost({ action: "login", loginId, password }, 3);
+        const data = await singlePostAttempt({ action: "login", loginId, password }, 15000);
         if (!data.ok) {
           msgEl.textContent = data.message || "Login નિષ્ફળ થયું.";
           return;
@@ -547,12 +519,13 @@
         sessionAuth = { loginId, password, operatorName: data.operatorName };
         leadPocket = [];
         currentLead = null;
-        currentRowNumber = null;
+        currentRawMobile = "";
         currentCleanMobile = "";
+        submittedMobilesToday.clear();
+        clearFormFields();
 
         document.getElementById("opNameDisplay").textContent = data.operatorName;
         document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
-        updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
         updatePocketBadge();
 
         document.getElementById("loginCard").style.display = "none";
@@ -560,7 +533,7 @@
 
         await refillFiveNumberPocket(true, true);
       } catch (err) {
-        msgEl.textContent = "Network Error: " + err.message;
+        msgEl.textContent = "Network Error: ફરી પ્રયત્ન કરો.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Login";
@@ -569,18 +542,16 @@
 
     async function doLogout() {
       stopRealtimeClock(true);
-      pendingRetryAction = null;
       retryAttemptCount = 0;
 
       const prevAuth = { ...sessionAuth };
-      const prevRow = currentRowNumber;
-
       sessionAuth = { loginId: "", password: "", operatorName: "" };
       leadPocket = [];
       currentLead = null;
-      currentRowNumber = null;
+      currentRawMobile = "";
       currentCleanMobile = "";
-      currentQueueRemaining = null;
+      submittedMobilesToday.clear();
+      clearFormFields();
       updatePocketBadge();
 
       document.getElementById("password").value = "";
@@ -590,12 +561,11 @@
 
       if (prevAuth.loginId && prevAuth.password) {
         try {
-          await apiPost({
+          await singlePostAttempt({
             action: "logout",
             loginId: prevAuth.loginId,
-            password: prevAuth.password,
-            rowNumber: prevRow
-          }, 1);
+            password: prevAuth.password
+          }, 8000);
         } catch (e) {}
       }
     }
@@ -603,17 +573,12 @@
     function showLeadOnScreen(lead) {
       if (!lead) return;
       currentLead = lead;
-      currentRowNumber = lead.rowNumber;
+      currentRawMobile = lead.mobile || "";
       currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
 
+      // ફક્ત Mobile Number બતાવો; બાકીના બધા fields blank રાખો જેથી operator ભરી શકે
       document.getElementById("mobileDisplay").textContent = lead.mobile;
-      document.getElementById("candName").value = lead.name || "";
-      document.getElementById("candCityArea").value = lead.cityArea || "";
-      setSelectValueOrCustom("candGender", lead.gender || "");
-      setSelectValueOrCustom("candService", lead.service || "");
-      document.getElementById("followUpStatus").value = "";
-      document.getElementById("remarks").value = "";
-
+      clearFormFields();
       refreshContactLinks();
       updatePocketBadge();
       document.getElementById("submitBtn").disabled = false;
@@ -631,30 +596,33 @@
         }
       }
 
-      const needed = Math.max(1, POCKET_SIZE - leadPocket.length - (currentLead ? 1 : 0));
+      const skipList = Array.from(submittedMobilesToday);
+      if (currentCleanMobile) skipList.push(currentCleanMobile);
+      for (let i = 0; i < leadPocket.length; i++) {
+        if (leadPocket[i] && leadPocket[i].cleanMobile) skipList.push(leadPocket[i].cleanMobile);
+      }
+
       const payload = {
         action: "getBatchNumbers",
-        batchSize: Math.min(POCKET_SIZE, needed + (activateFirstImmediately ? 1 : 0)),
+        batchSize: POCKET_SIZE,
+        skipMobiles: skipList,
         loginId: sessionAuth.loginId,
         password: sessionAuth.password
       };
-      pendingRetryAction = { kind: "pocket", payload, activateFirstImmediately };
 
-      const qLabel = typeof currentQueueRemaining === "number" ? `Queue: ${currentQueueRemaining}` : "Queue sync";
       if (activateFirstImmediately || !currentLead) {
         document.getElementById("submitBtn").disabled = true;
         startRealtimeClock(
           currentEstimatedSeconds,
           retryAttemptCount === 0
-            ? `5 Numbers Pocket લોડ થઈ રહ્યું છે (${qLabel})...`
-            : `સર્વર વ્યસ્ત છે — Pocket Auto Retry #${retryAttemptCount} (${qLabel})...`,
-          "Timeout નહીં થાય — 5 numbers pocket માટે retry ચાલુ છે"
+            ? "Allotted numbers લોડ થઈ રહ્યા છે..."
+            : `Auto Retry #${retryAttemptCount} ચાલુ છે...`,
+          "HIRING DATABASE માંથી તમારા numbers આવી રહ્યા છે"
         );
       }
 
       try {
         const data = await singlePostAttempt(payload, 15000);
-        updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
         if (typeof data.todayCompleted === "number") {
           document.getElementById("todayDoneCount").textContent = data.todayCompleted;
         }
@@ -662,8 +630,10 @@
         if (data && data.ok && Array.isArray(data.leads) && data.leads.length > 0) {
           for (let i = 0; i < data.leads.length; i++) {
             const item = data.leads[i];
-            const alreadyInPocket = leadPocket.some(x => x.rowNumber === item.rowNumber);
-            const isCurrent = currentLead && currentLead.rowNumber === item.rowNumber;
+            const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
+            if (submittedMobilesToday.has(m10)) continue;
+            const alreadyInPocket = leadPocket.some(x => x.cleanMobile === m10);
+            const isCurrent = currentLead && currentLead.cleanMobile === m10;
             if (!alreadyInPocket && !isCurrent) {
               leadPocket.push(item);
             }
@@ -674,40 +644,38 @@
             showLeadOnScreen(first);
           }
 
+          updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
           updatePocketBadge();
           stopRealtimeClock(true);
-          pendingRetryAction = null;
           retryAttemptCount = 0;
           isRefillingPocket = false;
           return;
         }
 
         const errText = (data && data.message) ? String(data.message) : "";
-        if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી")) {
+        const qRem = (data && typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
+
+        if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી") || qRem === 0) {
           if (!currentLead && leadPocket.length === 0) {
-            currentRowNumber = null;
+            currentRawMobile = "";
             currentCleanMobile = "";
             document.getElementById("mobileDisplay").textContent = "-";
+            clearFormFields();
             refreshContactLinks();
-            stopRealtimeClock(false);
-            startRealtimeClock(0, errText, "આજનો quota પૂરો થયો");
-            document.getElementById("realtimeCountdownClock").textContent = "00:00";
-            if (countdownInterval) clearInterval(countdownInterval);
-          } else {
-            stopRealtimeClock(true);
           }
+          updateQueueBadges(0, 0);
+          updatePocketBadge();
+          stopRealtimeClock(false);
+          startRealtimeClock(
+            0,
+            errText || "તમારા ભાગ માટે આજનો કોઈ બાકી Mobile Number રહ્યો નથી.",
+            "બધા allotted numbers પૂર્ણ થયા છે"
+          );
           isRefillingPocket = false;
           return;
         }
 
         retryAttemptCount++;
-        if (activateFirstImmediately || !currentLead) {
-          startRealtimeClock(
-            currentEstimatedSeconds,
-            `Pocket Auto Retry #${retryAttemptCount} ચાલુ છે...`,
-            errText || "સર્વર પ્રતિસાદની રાહ જોવાઈ રહી છે"
-          );
-        }
         autoRetryTimeout = setTimeout(() => {
           isRefillingPocket = false;
           refillFiveNumberPocket(activateFirstImmediately, false);
@@ -716,9 +684,9 @@
         retryAttemptCount++;
         if (activateFirstImmediately || !currentLead) {
           startRealtimeClock(
-            currentEstimatedSeconds,
-            `કનેક્શન sync થઈ રહ્યું છે — Auto Retry #${retryAttemptCount}...`,
-            "કોઈ timeout error નથી — 5 numbers pocket retry ચાલુ છે"
+            3,
+            `કનેક્શન sync થઈ રહ્યું છે — Retry #${retryAttemptCount}...`,
+            "આપોઆપ ફરી પ્રયત્ન ચાલુ છે"
           );
         }
         autoRetryTimeout = setTimeout(() => {
@@ -728,21 +696,20 @@
       }
     }
 
-    async function backgroundSaveFollowUp(savePayload, attempt = 1) {
+    async function backgroundSaveFollowUp(savePayload) {
       try {
         const res = await singlePostAttempt(savePayload, 15000);
         if (res && res.ok) {
           if (typeof res.todayCompleted === "number") {
             document.getElementById("todayDoneCount").textContent = res.todayCompleted;
           }
-          updateQueueBadges(res.queueRemaining, res.estimatedSeconds);
           document.getElementById("appMsg").className = "msg ok";
-          document.getElementById("appMsg").textContent = `Row #${savePayload.rowNumber} save થઈ ગયું.`;
+          document.getElementById("appMsg").textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
           return;
         }
-        setTimeout(() => backgroundSaveFollowUp(savePayload, attempt + 1), 1500);
+        setTimeout(() => backgroundSaveFollowUp(savePayload), 1500);
       } catch (err) {
-        setTimeout(() => backgroundSaveFollowUp(savePayload, attempt + 1), 1500);
+        setTimeout(() => backgroundSaveFollowUp(savePayload), 1500);
       }
     }
 
@@ -756,7 +723,7 @@
       const remarks = document.getElementById("remarks").value.trim();
       const msgEl = document.getElementById("appMsg");
 
-      if (!currentRowNumber) {
+      if (!currentRawMobile || !currentCleanMobile) {
         msgEl.className = "msg err";
         msgEl.textContent = "કોઈ active number allot થયેલો નથી.";
         return;
@@ -769,56 +736,58 @@
         return;
       }
 
+      const savedMobile = currentRawMobile;
+      const savedCleanMobile = currentCleanMobile;
+      submittedMobilesToday.add(savedCleanMobile);
+
       const savePayload = {
         action: "submitFollowUp",
         loginId: sessionAuth.loginId,
         password: sessionAuth.password,
-        rowNumber: currentRowNumber,
+        mobile: savedMobile,
+        cleanMobile: savedCleanMobile,
         followUpStatus,
-        name,
         cityArea,
         gender,
         service,
-        remarks
+        remarks,
+        name
       };
 
-      // 1. Background માં current number નો data save કરો
-      backgroundSaveFollowUp(savePayload, 1);
+      // 1. તરત જ બધા form fields blank કરો અને RAW_FOLLOWUP_LOG માં save કરો
+      clearFormFields();
+      backgroundSaveFollowUp(savePayload);
 
-      // 2. Pocket માંથી તરત જ next number screen પર બતાવો (રાહ જોયા વગર)
+      // 2. Pocket માંથી તરત નવો allotted number screen પર બતાવો
       currentLead = null;
-      currentRowNumber = null;
+      currentRawMobile = "";
       currentCleanMobile = "";
 
       if (leadPocket.length > 0) {
         const nextLead = leadPocket.shift();
         showLeadOnScreen(nextLead);
         msgEl.className = "msg ok";
-        msgEl.textContent = `Pocket માંથી નવો number તૈયાર! (બાકી pocket: ${leadPocket.length})`;
+        msgEl.textContent = `${savedMobile} save થઈ રહ્યું છે — નવો number તૈયાર છે.`;
 
-        // Pocket માં 1 કે તેથી ઓછા નંબર બચ્યા હોય તો 5 numbers ફરી refill કરો
         if (leadPocket.length <= 1) {
           refillFiveNumberPocket(false, true);
         }
       } else {
-        // Pocket ખાલી હોય તો નવા 5 numbers નો batch તરત લોડ કરો
+        document.getElementById("mobileDisplay").textContent = "-";
+        refreshContactLinks();
+        updatePocketBadge();
         await refillFiveNumberPocket(true, true);
       }
     }
 
     function triggerManualRetry() {
-      if (!pendingRetryAction) {
-        refillFiveNumberPocket(!currentLead, true);
-        return;
-      }
       if (autoRetryTimeout) {
         clearTimeout(autoRetryTimeout);
         autoRetryTimeout = null;
       }
-      retryAttemptCount = 1;
-      startRealtimeClock(3, "તાત્કાલિક Retry શરૂ થઈ રહ્યું છે...", "Manual Retry triggered");
       isRefillingPocket = false;
-      refillFiveNumberPocket(pendingRetryAction.activateFirstImmediately, false);
+      retryAttemptCount = 1;
+      refillFiveNumberPocket(!currentLead, true);
     }
   </script>
 </body>
