@@ -697,21 +697,25 @@
     }
 
     async function backgroundSaveFollowUp(savePayload) {
-      try {
-        const res = await singlePostAttempt(savePayload, 15000);
-        if (res && res.ok) {
-          if (typeof res.todayCompleted === "number") {
-            document.getElementById("todayDoneCount").textContent = res.todayCompleted;
-          }
-          document.getElementById("appMsg").className = "msg ok";
-          document.getElementById("appMsg").textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
-          return;
-        }
-        setTimeout(() => backgroundSaveFollowUp(savePayload), 1500);
-      } catch (err) {
-        setTimeout(() => backgroundSaveFollowUp(savePayload), 1500);
+  const msgEl = document.getElementById("appMsg");
+  try {
+    const res = await singlePostAttempt(savePayload, 15000);
+    if (res && res.ok) {
+      if (typeof res.todayCompleted === "number") {
+        document.getElementById("todayDoneCount").textContent = res.todayCompleted;
       }
+      msgEl.className = "msg ok";
+      msgEl.textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
+      return;
     }
+
+    msgEl.className = "msg err";
+    msgEl.textContent = (res && res.message) ? res.message : "RAW_FOLLOWUP_LOG માં save થવામાં ભૂલ થઈ.";
+  } catch (err) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "Save Request Error: " + (err && err.message ? err.message : "URL / Deployment ચકાસો.");
+  }
+}
 
     async function submitFollowUp() {
       const statusEl = document.getElementById("followUpStatus");
