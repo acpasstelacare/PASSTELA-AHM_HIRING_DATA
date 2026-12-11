@@ -157,15 +157,16 @@
       border-radius: 8px;
       text-align: center;
     }
-    .repeat-box {
-      background: #fefce8;
-      border: 1.5px solid #facc15;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
+    .three-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
     }
-    .repeat-box select {
-      margin-bottom: 0;
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .primary-btn {
       width: 100%;
@@ -174,12 +175,42 @@
       border: none;
       padding: 13px;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
     .primary-btn:disabled {
       background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .next-btn {
+      width: 100%;
+      background: #475569;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .next-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .remove-contact-btn {
+      width: 100%;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .remove-contact-btn:disabled {
+      background: #fca5a5;
       cursor: not-allowed;
     }
     .secondary-btn {
@@ -245,7 +276,7 @@
     .err { color: #dc2626; }
     .ok { color: #16a34a; }
 
-    /* UPDATE ENTRY MODAL */
+    /* MODALS */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -262,6 +293,61 @@
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+    }
+    .confirm-card {
+      max-width: 400px;
+      margin: 70px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+      text-align: center;
+    }
+    .confirm-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .confirm-sub {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+    .confirm-btn-yes {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .confirm-btn-no {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .confirm-btn-cancel {
+      width: 100%;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
     }
     .modal-top {
       display: flex;
@@ -390,18 +476,18 @@
           <option value="NOT APPLICABLE">NOT APPLICABLE</option>
         </select>
 
-        <div class="repeat-box">
-          <label for="repeatTodayChoice">આજના દિવસમાં તમે આને ફરી call કરવા માંગો છો?</label>
-          <select id="repeatTodayChoice">
-            <option value="NO">NO (આજે ફરી repeat નહીં થાય)</option>
-            <option value="YES">YES (આજના બધા numbers પૂરા થાય પછી repeat થશે)</option>
-          </select>
+        <label for="remarks">Remarks <span style="font-weight:normal; color:#64748b;">(Remove Contact Request માટે ફરજિયાત)</span></label>
+        <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો"></textarea>
+
+        <div class="three-btn-group">
+          <div class="btn-row-2">
+            <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
+            <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
+          </div>
+          <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
+            REMOVE CONTACT REQUEST
+          </button>
         </div>
-
-        <label for="remarks">Remarks</label>
-        <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો (Optional)"></textarea>
-
-        <button id="submitBtn" class="primary-btn" onclick="submitFollowUp()">Submit & Next Number</button>
 
         <div id="queueStatusBox" class="queue-box">
           <div class="queue-header">
@@ -418,6 +504,26 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- REPEAT CALL RECONFIRM POP-UP ON SUBMIT -->
+  <div id="repeatConfirmModal" class="modal-backdrop">
+    <div class="confirm-card">
+      <div class="confirm-title">આજના દિવસમાં તમે આને ફરી call કરવા માંગો છો?</div>
+      <div class="confirm-sub">
+        Mobile: <strong id="confirmMobileText">-</strong><br />
+        કૃપા કરીને Reconfirm કરો કે આ entry ને આજે ફરી call કરવો છે કે નહીં.
+      </div>
+      <button type="button" class="confirm-btn-yes" onclick="confirmAndSubmit('YES')">
+        હા — ફરી Call કરવો છે (YES)
+      </button>
+      <button type="button" class="confirm-btn-no" onclick="confirmAndSubmit('NO')">
+        ના — ફરી Call નથી કરવો (NO)
+      </button>
+      <button type="button" class="confirm-btn-cancel" onclick="closeRepeatConfirmModal()">
+        Cancel (પાછા જાઓ)
+      </button>
+    </div>
   </div>
 
   <!-- UPDATE ENTRY MODAL -->
@@ -517,6 +623,8 @@
     };
 
     let leadPocket = [];
+    let skippedLeadsQueue = [];
+    let skippedMobilesSet = new Set();
     let currentLead = null;
     let currentRawMobile = "";
     let currentCleanMobile = "";
@@ -536,8 +644,13 @@
       document.getElementById("candGender").value = "";
       document.getElementById("candService").value = "";
       document.getElementById("followUpStatus").value = "";
-      document.getElementById("repeatTodayChoice").value = "NO";
       document.getElementById("remarks").value = "";
+    }
+
+    function setActionButtonsDisabled(disabled) {
+      document.getElementById("submitBtn").disabled = disabled;
+      document.getElementById("nextBtn").disabled = disabled;
+      document.getElementById("removeContactBtn").disabled = disabled;
     }
 
     function updatePocketBadge() {
@@ -559,7 +672,7 @@
       if (typeof queueRem === "number" && !isNaN(queueRem)) {
         currentQueueRemaining = queueRem;
         const topQ = document.getElementById("topQueueCount");
-        if (topQ) topQ.textContent = String(queueRem + leadPocket.length);
+        if (topQ) topQ.textContent = String(queueRem + leadPocket.length + skippedLeadsQueue.length);
       }
       if (typeof estSec === "number" && !isNaN(estSec) && estSec > 0) {
         currentEstimatedSeconds = estSec;
@@ -690,6 +803,8 @@
 
         sessionAuth = { loginId, password, operatorName: data.operatorName };
         leadPocket = [];
+        skippedLeadsQueue = [];
+        skippedMobilesSet.clear();
         currentLead = null;
         currentRawMobile = "";
         currentCleanMobile = "";
@@ -719,6 +834,8 @@
       const prevAuth = { ...sessionAuth };
       sessionAuth = { loginId: "", password: "", operatorName: "" };
       leadPocket = [];
+      skippedLeadsQueue = [];
+      skippedMobilesSet.clear();
       currentLead = null;
       currentRawMobile = "";
       currentCleanMobile = "";
@@ -753,20 +870,39 @@
 
       document.getElementById("mobileDisplay").textContent = lead.mobile;
 
-      // અગાઉ entry થયેલી હોય તો Name, City/Area, Gender, Service prefill (અને editable)
       document.getElementById("candName").value = lead.name || "";
       document.getElementById("candCityArea").value = lead.cityArea || "";
       document.getElementById("candGender").value = lead.gender || "";
       document.getElementById("candService").value = lead.service || "";
-
-      // Follow Up Status અને Remarks હંમેશા blank; Repeat choice default NO
       document.getElementById("followUpStatus").value = "";
       document.getElementById("remarks").value = "";
-      document.getElementById("repeatTodayChoice").value = "NO";
 
       refreshContactLinks();
       updatePocketBadge();
-      document.getElementById("submitBtn").disabled = false;
+      setActionButtonsDisabled(false);
+    }
+
+    function recycleSkippedLeadsIntoPocket(activateImmediately = false) {
+      if (!skippedLeadsQueue.length) return false;
+      const recycled = skippedLeadsQueue.splice(0, POCKET_SIZE);
+      for (let i = 0; i < recycled.length; i++) {
+        const m10 = recycled[i].cleanMobile;
+        if (m10) {
+          skippedMobilesSet.delete(m10);
+        }
+        const existsInPocket = leadPocket.some(x => x.cleanMobile === m10);
+        const isCurrent = currentLead && currentLead.cleanMobile === m10;
+        if (!existsInPocket && !isCurrent) {
+          leadPocket.push(recycled[i]);
+        }
+      }
+      if (activateImmediately && !currentLead && leadPocket.length > 0) {
+        const first = leadPocket.shift();
+        showLeadOnScreen(first);
+      }
+      updatePocketBadge();
+      stopRealtimeClock(true);
+      return true;
     }
 
     async function refillFiveNumberPocket(activateFirstImmediately = false, isFreshStart = true) {
@@ -786,6 +922,7 @@
       for (let i = 0; i < leadPocket.length; i++) {
         if (leadPocket[i] && leadPocket[i].cleanMobile) skipList.push(leadPocket[i].cleanMobile);
       }
+      skippedMobilesSet.forEach(m => skipList.push(m));
 
       const payload = {
         action: "getBatchNumbers",
@@ -796,7 +933,7 @@
       };
 
       if (activateFirstImmediately || !currentLead) {
-        document.getElementById("submitBtn").disabled = true;
+        setActionButtonsDisabled(true);
         startRealtimeClock(
           currentEstimatedSeconds,
           retryAttemptCount === 0
@@ -818,14 +955,19 @@
             const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
             const alreadyInPocket = leadPocket.some(x => x.cleanMobile === m10);
             const isCurrent = currentLead && currentLead.cleanMobile === m10;
-            if (!alreadyInPocket && !isCurrent) {
+            const isSkipped = skippedMobilesSet.has(m10);
+            if (!alreadyInPocket && !isCurrent && !isSkipped) {
               leadPocket.push(item);
             }
           }
 
           if (activateFirstImmediately || !currentLead) {
-            const first = leadPocket.shift();
-            showLeadOnScreen(first);
+            if (leadPocket.length > 0) {
+              const first = leadPocket.shift();
+              showLeadOnScreen(first);
+            } else if (skippedLeadsQueue.length > 0) {
+              recycleSkippedLeadsIntoPocket(true);
+            }
           }
 
           updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
@@ -840,7 +982,19 @@
         const qRem = (data && typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
 
         if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી") || qRem === 0) {
-          if (!currentLead && leadPocket.length === 0) {
+          // બાકીની બધી entries પૂરી થયા પછી skip કરેલા numbers ફરી load થાય
+          if (skippedLeadsQueue.length > 0) {
+            const didRecycle = recycleSkippedLeadsIntoPocket(!currentLead);
+            if (didRecycle) {
+              const msgEl = document.getElementById("appMsg");
+              msgEl.className = "msg ok";
+              msgEl.textContent = "બાકીની entries પૂર્ણ થઈ — skip કરેલા numbers ફરી load થઈ રહ્યા છે.";
+              isRefillingPocket = false;
+              return;
+            }
+          }
+
+          if (!currentLead && leadPocket.length === 0 && skippedLeadsQueue.length === 0) {
             currentRawMobile = "";
             currentCleanMobile = "";
             document.getElementById("mobileDisplay").textContent = "-";
@@ -900,15 +1054,9 @@
       }
     }
 
-    async function submitFollowUp() {
+    function openRepeatConfirmModal() {
       const statusEl = document.getElementById("followUpStatus");
       const followUpStatus = statusEl.value.trim();
-      const name = document.getElementById("candName").value.trim();
-      const cityArea = document.getElementById("candCityArea").value.trim();
-      const gender = document.getElementById("candGender").value.trim();
-      const service = document.getElementById("candService").value.trim();
-      const repeatToday = document.getElementById("repeatTodayChoice").value.trim();
-      const remarks = document.getElementById("remarks").value.trim();
       const msgEl = document.getElementById("appMsg");
 
       if (!currentRawMobile || !currentCleanMobile) {
@@ -921,6 +1069,30 @@
         msgEl.className = "msg err";
         msgEl.textContent = "Follow Up Status પસંદ કરવો ફરજિયાત છે!";
         statusEl.focus();
+        return;
+      }
+
+      document.getElementById("confirmMobileText").textContent = currentRawMobile;
+      document.getElementById("repeatConfirmModal").style.display = "block";
+    }
+
+    function closeRepeatConfirmModal() {
+      document.getElementById("repeatConfirmModal").style.display = "none";
+    }
+
+    async function confirmAndSubmit(repeatChoice) {
+      closeRepeatConfirmModal();
+
+      const followUpStatus = document.getElementById("followUpStatus").value.trim();
+      const name = document.getElementById("candName").value.trim();
+      const cityArea = document.getElementById("candCityArea").value.trim();
+      const gender = document.getElementById("candGender").value.trim();
+      const service = document.getElementById("candService").value.trim();
+      const remarks = document.getElementById("remarks").value.trim();
+      const repeatToday = repeatChoice === "YES" ? "YES" : "NO";
+      const msgEl = document.getElementById("appMsg");
+
+      if (!currentRawMobile || !currentCleanMobile || !followUpStatus) {
         return;
       }
 
@@ -958,11 +1130,131 @@
         if (leadPocket.length <= 1) {
           refillFiveNumberPocket(false, true);
         }
+      } else if (skippedLeadsQueue.length > 0) {
+        recycleSkippedLeadsIntoPocket(true);
       } else {
         document.getElementById("mobileDisplay").textContent = "-";
         refreshContactLinks();
         updatePocketBadge();
         await refillFiveNumberPocket(true, true);
+      }
+    }
+
+    async function skipToNextLead() {
+      const msgEl = document.getElementById("appMsg");
+      if (!currentLead || !currentCleanMobile) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Skip કરવા માટે કોઈ active number નથી.";
+        return;
+      }
+
+      const skippedItem = {
+        rowNumber: currentLead.rowNumber,
+        mobile: currentRawMobile,
+        cleanMobile: currentCleanMobile,
+        name: document.getElementById("candName").value.trim() || currentLead.name || "",
+        cityArea: document.getElementById("candCityArea").value.trim() || currentLead.cityArea || "",
+        gender: document.getElementById("candGender").value.trim() || currentLead.gender || "",
+        service: document.getElementById("candService").value.trim() || currentLead.service || "",
+        attemptCount: currentLead.attemptCount || 0,
+        isRepeatToday: currentLead.isRepeatToday || false
+      };
+
+      skippedLeadsQueue.push(skippedItem);
+      skippedMobilesSet.add(currentCleanMobile);
+
+      currentLead = null;
+      currentRawMobile = "";
+      currentCleanMobile = "";
+      clearFormFields();
+
+      if (leadPocket.length > 0) {
+        const nextLead = leadPocket.shift();
+        showLeadOnScreen(nextLead);
+        msgEl.className = "msg ok";
+        msgEl.textContent = `${skippedItem.mobile} skip થયું — બાકીની entries પૂર્ણ થયા પછી ફરી load થશે.`;
+        if (leadPocket.length <= 1) {
+          refillFiveNumberPocket(false, true);
+        }
+      } else {
+        document.getElementById("mobileDisplay").textContent = "-";
+        refreshContactLinks();
+        updatePocketBadge();
+        await refillFiveNumberPocket(true, true);
+      }
+    }
+
+    async function handleRemoveContactRequest() {
+      const remarksEl = document.getElementById("remarks");
+      const remarks = remarksEl.value.trim();
+      const msgEl = document.getElementById("appMsg");
+
+      if (!currentLead || !currentCleanMobile) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "કોઈ active number allot થયેલો નથી.";
+        return;
+      }
+
+      if (!remarks) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "REMOVE CONTACT REQUEST માટે Remarks ફરજિયાત (Compulsory) છે!";
+        remarksEl.focus();
+        return;
+      }
+
+      const removePayload = {
+        action: "removeContactRequest",
+        loginId: sessionAuth.loginId,
+        password: sessionAuth.password,
+        mobile: currentRawMobile,
+        cleanMobile: currentCleanMobile,
+        rowNumber: currentLead.rowNumber || "",
+        name: document.getElementById("candName").value.trim(),
+        cityArea: document.getElementById("candCityArea").value.trim(),
+        gender: document.getElementById("candGender").value.trim(),
+        service: document.getElementById("candService").value.trim(),
+        followUpStatus: document.getElementById("followUpStatus").value.trim(),
+        remarks
+      };
+
+      const removedMobDisplay = currentRawMobile;
+      setActionButtonsDisabled(true);
+
+      try {
+        const res = await singlePostAttempt(removePayload, 15000);
+        if (!res || !res.ok) {
+          msgEl.className = "msg err";
+          msgEl.textContent = (res && res.message) ? res.message : "Remove Contact Request save થવામાં ભૂલ થઈ.";
+          setActionButtonsDisabled(false);
+          return;
+        }
+
+        msgEl.className = "msg ok";
+        msgEl.textContent = `${removedMobDisplay} → REMOVE_CONTACT_REQUEST માં save થઈ ગયું.`;
+
+        currentLead = null;
+        currentRawMobile = "";
+        currentCleanMobile = "";
+        clearFormFields();
+
+        if (leadPocket.length > 0) {
+          const nextLead = leadPocket.shift();
+          showLeadOnScreen(nextLead);
+          if (leadPocket.length <= 1) {
+            refillFiveNumberPocket(false, true);
+          }
+        } else if (skippedLeadsQueue.length > 0) {
+          recycleSkippedLeadsIntoPocket(true);
+        } else {
+          document.getElementById("mobileDisplay").textContent = "-";
+          refreshContactLinks();
+          updatePocketBadge();
+          await refillFiveNumberPocket(true, true);
+        }
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Network Error: ફરી પ્રયત્ન કરો.";
+        setActionButtonsDisabled(false);
       }
     }
 
