@@ -922,12 +922,19 @@ We want to contact you for patient care work. If you want to do this kind of wor
         }
       }
 
-      const skipList = Array.from(sessionShownMobiles);
-      if (currentCleanMobile) skipList.push(currentCleanMobile);
-      for (let i = 0; i < leadPocket.length; i++) {
-        if (leadPocket[i] && leadPocket[i].cleanMobile) skipList.push(leadPocket[i].cleanMobile);
-      }
-      skippedMobilesSet.forEach(m => skipList.push(m));
+      const skipList = Array.from(sessionShownMobiles).filter(m => !repeatYesMobilesSet.has(m));
+if (currentCleanMobile && !repeatYesMobilesSet.has(currentCleanMobile)) {
+  skipList.push(currentCleanMobile);
+}
+for (let i = 0; i < leadPocket.length; i++) {
+  const pm = leadPocket[i] && leadPocket[i].cleanMobile;
+  if (pm && !repeatYesMobilesSet.has(pm)) {
+    skipList.push(pm);
+  }
+}
+skippedMobilesSet.forEach(m => {
+  if (!repeatYesMobilesSet.has(m)) skipList.push(m);
+});
 
       const payload = {
         action: "getBatchNumbers",
