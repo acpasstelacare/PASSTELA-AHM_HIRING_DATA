@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WFH Operator Calling & Follow-Up</title>
+  <title>Passtela Care Pvt Ltd - Calling & Follow-Up</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body {
@@ -39,23 +39,16 @@
       border-radius: 12px;
       margin-bottom: 14px;
       font-size: 14px;
+      gap: 8px;
     }
-    .badge {
+    .brand-badge {
       background: #0ea5e9;
       color: #fff;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: bold;
-      font-size: 12px;
-    }
-    .pocket-pill {
-      background: #16a34a;
-      color: #fff;
-      padding: 3px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-weight: bold;
       font-size: 11px;
-      margin-left: 6px;
+      white-space: nowrap;
     }
     .logout-btn {
       background: #ef4444;
@@ -65,6 +58,7 @@
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
+      white-space: nowrap;
     }
     .update-entry-btn {
       width: 100%;
@@ -129,31 +123,41 @@
       user-select: none;
       margin-bottom: 12px;
     }
-    .action-row {
-      display: flex;
-      gap: 10px;
+    .action-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
     }
     .call-btn {
-      flex: 2;
       display: inline-block;
       text-decoration: none;
       background: #16a34a;
       color: #ffffff;
       font-weight: bold;
-      font-size: 16px;
-      padding: 12px;
+      font-size: 14px;
+      padding: 11px 6px;
       border-radius: 8px;
       text-align: center;
     }
     .sms-btn {
-      flex: 1;
       display: inline-block;
       text-decoration: none;
       background: #0284c7;
       color: #ffffff;
       font-weight: bold;
       font-size: 14px;
-      padding: 12px 8px;
+      padding: 11px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .wa-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #15803d;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 11px 6px;
       border-radius: 8px;
       text-align: center;
     }
@@ -397,14 +401,13 @@
         <div>
           <div style="font-weight:bold;">
             <span id="opNameDisplay">Operator</span>
-            <span id="pocketBadge" class="pocket-pill">Pocket: 0/5</span>
           </div>
           <div style="font-size:12px; color:#cbd5e1;">
             Today Done: <span id="todayDoneCount">0</span> | Remaining: <span id="topQueueCount">-</span>
           </div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <span class="badge">WFH</span>
+          <span class="brand-badge">PASSTELA CARE PVT LTD</span>
           <button class="logout-btn" onclick="doLogout()">Logout</button>
         </div>
       </div>
@@ -417,9 +420,10 @@
         <div class="mobile-box">
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
           <div id="mobileDisplay" class="mobile-number-display">-</div>
-          <div class="action-row">
-            <a id="callLink" href="tel:" class="call-btn">📞 Call Now</a>
-            <a id="smsLink" href="#" class="sms-btn">✉️ Send SMS</a>
+          <div class="action-row-3">
+            <a id="callLink" href="tel:" class="call-btn">📞 Call</a>
+            <a id="smsLink" href="#" class="sms-btn">✉️ SMS</a>
+            <a id="waLink" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 WhatsApp</a>
           </div>
         </div>
 
@@ -653,14 +657,6 @@
       document.getElementById("removeContactBtn").disabled = disabled;
     }
 
-    function updatePocketBadge() {
-      const badge = document.getElementById("pocketBadge");
-      const inPocketCount = (currentLead ? 1 : 0) + leadPocket.length;
-      if (badge) {
-        badge.textContent = `Pocket: ${Math.min(POCKET_SIZE, inPocketCount)}/${POCKET_SIZE}`;
-      }
-    }
-
     function formatClockMMSS(totalSec) {
       const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
       const mins = Math.floor(safe / 60);
@@ -717,31 +713,44 @@
       }
     }
 
-    function buildSmsTemplate(name, cityArea) {
+    function buildContactMessage(name, cityArea) {
       const cleanName = (name || "Candidate").trim();
-      const cleanCity = (cityArea || "Ahmedabad").trim();
-      return `Namaste ${cleanName}, Passtela Care Pvt Ltd tarafthi home healthcare (Nurse/Caretaker) job mate call karyo chhe. Area: ${cleanCity}. Vadhu mahiti mate call/reply karo.`;
+      const cleanCity = (cityArea || "City").trim();
+      return `${cleanName} (${cleanCity}) - 
+Passtela Care Pvt Ltd: 
+
+We want to contact you for patient care work. If you want to do this kind of work, please call back on this number. 
+
+हम मरीजों की देखभाल के काम के लिए आपका संपर्क करना चाहते हैं। अगर आप इस तरह का काम करना चाहते हैं, तो इस नंबर पर कृपया कॉल बैक करें। 
+
+અમે દર્દીઓને સાચવવાના કામ માટે આપનો સંપર્ક કરવા માંગીએ છીએ. જો તમે આ પ્રકારનું કામ કરવા માંગતા હો, તો કૃપા કરીને આ નંબર પર કોલ બેક કરો.`;
     }
 
     function refreshContactLinks() {
       const callLinkEl = document.getElementById("callLink");
       const smsLinkEl = document.getElementById("smsLink");
+      const waLinkEl = document.getElementById("waLink");
 
       if (!currentCleanMobile) {
         callLinkEl.setAttribute("href", "tel:");
         smsLinkEl.setAttribute("href", "#");
+        waLinkEl.setAttribute("href", "#");
         return;
       }
 
       const dialNum = currentCleanMobile.length === 10 ? "+91" + currentCleanMobile : currentCleanMobile;
+      const waNum = currentCleanMobile.length === 10 ? "91" + currentCleanMobile : currentCleanMobile.replace(/[^0-9]/g, "");
+
       callLinkEl.setAttribute("href", "tel:" + dialNum);
 
       const nameVal = document.getElementById("candName").value;
       const cityVal = document.getElementById("candCityArea").value;
-      const smsBody = buildSmsTemplate(nameVal, cityVal);
+      const msgText = buildContactMessage(nameVal, cityVal);
+
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const sep = isIOS ? "&" : "?";
-      smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(smsBody)}`);
+      smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(msgText)}`);
+      waLinkEl.setAttribute("href", `https://wa.me/${waNum}?text=${encodeURIComponent(msgText)}`);
     }
 
     window.addEventListener("beforeunload", function () {
@@ -813,7 +822,6 @@
 
         document.getElementById("opNameDisplay").textContent = data.operatorName;
         document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
-        updatePocketBadge();
 
         document.getElementById("loginCard").style.display = "none";
         document.getElementById("appSection").style.display = "block";
@@ -841,7 +849,6 @@
       currentCleanMobile = "";
       sessionShownMobiles.clear();
       clearFormFields();
-      updatePocketBadge();
 
       document.getElementById("password").value = "";
       document.getElementById("appSection").style.display = "none";
@@ -878,7 +885,6 @@
       document.getElementById("remarks").value = "";
 
       refreshContactLinks();
-      updatePocketBadge();
       setActionButtonsDisabled(false);
     }
 
@@ -900,7 +906,6 @@
         const first = leadPocket.shift();
         showLeadOnScreen(first);
       }
-      updatePocketBadge();
       stopRealtimeClock(true);
       return true;
     }
@@ -971,7 +976,6 @@
           }
 
           updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
-          updatePocketBadge();
           stopRealtimeClock(true);
           retryAttemptCount = 0;
           isRefillingPocket = false;
@@ -982,7 +986,6 @@
         const qRem = (data && typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
 
         if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી") || qRem === 0) {
-          // બાકીની બધી entries પૂરી થયા પછી skip કરેલા numbers ફરી load થાય
           if (skippedLeadsQueue.length > 0) {
             const didRecycle = recycleSkippedLeadsIntoPocket(!currentLead);
             if (didRecycle) {
@@ -1002,7 +1005,6 @@
             refreshContactLinks();
           }
           updateQueueBadges(0, 0);
-          updatePocketBadge();
           stopRealtimeClock(false);
           startRealtimeClock(
             0,
@@ -1135,7 +1137,6 @@
       } else {
         document.getElementById("mobileDisplay").textContent = "-";
         refreshContactLinks();
-        updatePocketBadge();
         await refillFiveNumberPocket(true, true);
       }
     }
@@ -1179,7 +1180,6 @@
       } else {
         document.getElementById("mobileDisplay").textContent = "-";
         refreshContactLinks();
-        updatePocketBadge();
         await refillFiveNumberPocket(true, true);
       }
     }
@@ -1248,7 +1248,6 @@
         } else {
           document.getElementById("mobileDisplay").textContent = "-";
           refreshContactLinks();
-          updatePocketBadge();
           await refillFiveNumberPocket(true, true);
         }
       } catch (err) {
