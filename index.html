@@ -1100,7 +1100,12 @@ We want to contact you for patient care work. If you want to do this kind of wor
 
       const savedMobile = currentRawMobile;
       const savedCleanMobile = currentCleanMobile;
-
+if (repeatToday === "YES") {
+  sessionShownMobiles.delete(savedCleanMobile);
+  repeatYesMobilesSet.add(savedCleanMobile);
+} else {
+  repeatYesMobilesSet.delete(savedCleanMobile);
+}
       const savePayload = {
         action: "submitFollowUp",
         loginId: sessionAuth.loginId,
