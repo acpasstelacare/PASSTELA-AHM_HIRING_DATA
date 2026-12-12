@@ -1105,9 +1105,7 @@ skippedMobilesSet.forEach(m => {
         return;
       }
 
-      const savedMobile = currentRawMobile;
-      const savedCleanMobile = currentCleanMobile;
-if (repeatToday === "YES") {
+    if (repeatToday === "YES") {
   sessionShownMobiles.delete(savedCleanMobile);
   repeatYesMobilesSet.add(savedCleanMobile);
 } else {
