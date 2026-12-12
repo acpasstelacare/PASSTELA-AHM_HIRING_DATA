@@ -633,6 +633,7 @@
     let currentRawMobile = "";
     let currentCleanMobile = "";
     let sessionShownMobiles = new Set();
+    let repeatYesMobilesSet = new Set();
     let currentQueueRemaining = null;
     let currentEstimatedSeconds = 3;
 
@@ -818,6 +819,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
         currentRawMobile = "";
         currentCleanMobile = "";
         sessionShownMobiles.clear();
+        repeatYesMobilesSet.clear();
         clearFormFields();
 
         document.getElementById("opNameDisplay").textContent = data.operatorName;
@@ -848,6 +850,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
       currentRawMobile = "";
       currentCleanMobile = "";
       sessionShownMobiles.clear();
+      repeatYesMobilesSet.clear();
       clearFormFields();
 
       document.getElementById("password").value = "";
@@ -923,18 +926,18 @@ We want to contact you for patient care work. If you want to do this kind of wor
       }
 
       const skipList = Array.from(sessionShownMobiles).filter(m => !repeatYesMobilesSet.has(m));
-if (currentCleanMobile && !repeatYesMobilesSet.has(currentCleanMobile)) {
-  skipList.push(currentCleanMobile);
-}
-for (let i = 0; i < leadPocket.length; i++) {
-  const pm = leadPocket[i] && leadPocket[i].cleanMobile;
-  if (pm && !repeatYesMobilesSet.has(pm)) {
-    skipList.push(pm);
-  }
-}
-skippedMobilesSet.forEach(m => {
-  if (!repeatYesMobilesSet.has(m)) skipList.push(m);
-});
+      if (currentCleanMobile && !repeatYesMobilesSet.has(currentCleanMobile)) {
+        skipList.push(currentCleanMobile);
+      }
+      for (let i = 0; i < leadPocket.length; i++) {
+        const pm = leadPocket[i] && leadPocket[i].cleanMobile;
+        if (pm && !repeatYesMobilesSet.has(pm)) {
+          skipList.push(pm);
+        }
+      }
+      skippedMobilesSet.forEach(m => {
+        if (!repeatYesMobilesSet.has(m)) skipList.push(m);
+      });
 
       const payload = {
         action: "getBatchNumbers",
@@ -993,6 +996,15 @@ skippedMobilesSet.forEach(m => {
         const qRem = (data && typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
 
         if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી") || qRem === 0) {
+          if (repeatYesMobilesSet.size > 0) {
+            repeatYesMobilesSet.forEach(m => sessionShownMobiles.delete(m));
+            repeatYesMobilesSet.clear();
+            retryAttemptCount = 0;
+            isRefillingPocket = false;
+            await refillFiveNumberPocket(activateFirstImmediately, true);
+            return;
+          }
+
           if (skippedLeadsQueue.length > 0) {
             const didRecycle = recycleSkippedLeadsIntoPocket(!currentLead);
             if (didRecycle) {
@@ -1105,12 +1117,16 @@ skippedMobilesSet.forEach(m => {
         return;
       }
 
-    if (repeatToday === "YES") {
-  sessionShownMobiles.delete(savedCleanMobile);
-  repeatYesMobilesSet.add(savedCleanMobile);
-} else {
-  repeatYesMobilesSet.delete(savedCleanMobile);
-}
+      const savedMobile = currentRawMobile;
+      const savedCleanMobile = currentCleanMobile;
+
+      if (repeatToday === "YES") {
+        sessionShownMobiles.delete(savedCleanMobile);
+        repeatYesMobilesSet.add(savedCleanMobile);
+      } else {
+        repeatYesMobilesSet.delete(savedCleanMobile);
+      }
+
       const savePayload = {
         action: "submitFollowUp",
         loginId: sessionAuth.loginId,
