@@ -786,7 +786,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
       }
     });
 
-    async function singlePostAttempt(payload, attemptTimeoutMs = 15000) {
+    async function singlePostAttempt(payload, attemptTimeoutMs = 45000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
       try {
@@ -824,7 +824,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
       btn.textContent = "Checking...";
 
       try {
-        const data = await singlePostAttempt({ action: "login", loginId, password }, 15000);
+        const data = await singlePostAttempt({ action: "login", loginId, password }, 45000);
         if (!data.ok) {
           msgEl.textContent = data.message || "Login નિષ્ફળ થયું.";
           return;
@@ -978,7 +978,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
       }
 
       try {
-        const data = await singlePostAttempt(payload, 15000);
+        const data = await singlePostAttempt(payload, 45000);
         if (typeof data.todayCompleted === "number") {
           document.getElementById("todayDoneCount").textContent = data.todayCompleted;
         }
