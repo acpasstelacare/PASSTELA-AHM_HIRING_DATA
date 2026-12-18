@@ -508,7 +508,7 @@
       <div class="card">
         <div class="mobile-box">
           <div class="jump-row">
-         <input type="text" id="jumpMobileInput" placeholder="Direct number પર જવા 10-digit લખો" maxlength="15" onkeydown="if(event.key==='Enter') jumpToTypedMobile()" />
+         <input type="text" id="jumpMobileInput" placeholder="Entry number લખો (e.g. 15)" maxlength="5" onkeydown="if(event.key==='Enter') jumpToTypedMobile()" />
          <button type="button" id="jumpMobileBtn" class="jump-btn" onclick="jumpToTypedMobile()">Go</button>
        </div>
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
@@ -1648,63 +1648,62 @@ async function skipToNextLead() {
    msgEl.textContent = `Previous Entry ${navIndex + 1} / ${navHistory.length}: ${prevLead.mobile}`;
  }
 
- function jumpToTypedMobile() {
-   const inputEl = document.getElementById("jumpMobileInput");
-   const msgEl = document.getElementById("appMsg");
-   const rawTyped = (inputEl.value || "").trim();
-   const clean10 = rawTyped.replace(/[^0-9]/g, "").slice(-10);
+ async function jumpToTypedMobile() {
+  const inputEl = document.getElementById("jumpMobileInput");
+  const msgEl = document.getElementById("appMsg");
+  const rawTyped = (inputEl.value || "").trim();
+  const targetNum = Number(rawTyped);
 
-   if (clean10.length < 10) {
-     msgEl.className = "msg err";
-     msgEl.textContent = "કૃપા કરીને માન્ય 10-અંકનો Mobile Number લખો.";
-     inputEl.focus();
-     return;
-   }
+  if (!rawTyped || !Number.isInteger(targetNum) || targetNum < 1) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "કૃપા કરીને માન્ય Entry Serial Number લખો (જેમ કે 15).";
+    inputEl.focus();
+    return;
+  }
 
-   const currentSnap = captureCurrentLeadSnapshot();
-   if (currentSnap) {
-     recordLeadInHistory(currentSnap, false);
-   }
+  const currentSnap = captureCurrentLeadSnapshot();
+  if (currentSnap) {
+    recordLeadInHistory(currentSnap, false);
+  }
 
-   const histIdx = navHistory.findIndex(item => item.cleanMobile === clean10);
-   if (histIdx >= 0) {
-     navIndex = histIdx;
-     showLeadOnScreen(navHistory[histIdx]);
-     msgEl.className = "msg ok";
-     msgEl.textContent = `History માંથી ${navHistory[histIdx].mobile} પર jump થયું.`;
-     inputEl.value = "";
-     return;
-   }
+  const targetIdx = targetNum - 1;
 
-   const pocketIdx = leadPocket.findIndex(item => {
-     const pm = item.cleanMobile || String(item.mobile || "").replace(/[^0-9]/g, "").slice(-10);
-     return pm === clean10;
-   });
-   if (pocketIdx >= 0) {
-     const [found] = leadPocket.splice(pocketIdx, 1);
-     showLeadOnScreen(found);
-     msgEl.className = "msg ok";
-     msgEl.textContent = `Pocket માંથી ${found.mobile} પર jump થયું.`;
-     inputEl.value = "";
-     return;
-   }
+  // 1. already loaded history માં હોય તો સીધું ત્યાં જાવ
+  if (targetIdx < navHistory.length) {
+    navIndex = targetIdx;
+    showLeadOnScreen(navHistory[targetIdx]);
+    msgEl.className = "msg ok";
+    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) પર jump થયું.`;
+    inputEl.value = "";
+    return;
+  }
 
-   const directLead = {
-     rowNumber: "",
-     mobile: rawTyped,
-     cleanMobile: clean10,
-     name: "",
-     cityArea: "",
-     gender: "",
-     service: "",
-     attemptCount: 0,
-     isRepeatToday: false
-   };
-   showLeadOnScreen(directLead);
-   msgEl.className = "msg ok";
-   msgEl.textContent = `Direct ${clean10} પર jump થયું.`;
-   inputEl.value = "";
- }
+  // 2. જરૂર પડે તો pocket ભરીને targetIdx સુધી પહોંચવાનો પ્રયત્ન કરો
+  let safetyGuard = 0;
+  while (navHistory.length + leadPocket.length <= targetIdx && safetyGuard < 20) {
+    const beforeLen = leadPocket.length;
+    await refillFiveNumberPocket(false, true);
+    if (leadPocket.length === beforeLen) break;
+    safetyGuard++;
+  }
+
+  while (leadPocket.length > 0 && navHistory.length <= targetIdx) {
+    const nextLead = leadPocket.shift();
+    recordLeadInHistory(nextLead, false);
+  }
+
+  if (targetIdx < navHistory.length) {
+    navIndex = targetIdx;
+    showLeadOnScreen(navHistory[targetIdx]);
+    msgEl.className = "msg ok";
+    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) પર jump થયું.`;
+    inputEl.value = "";
+    return;
+  }
+
+  msgEl.className = "msg err";
+  msgEl.textContent = `Entry #${targetNum} હજી સુધી load થઈ નથી (હાલ ${navHistory.length} entries ઉપલબ્ધ છે).`;
+}
   </script>
 </body>
 </html>
