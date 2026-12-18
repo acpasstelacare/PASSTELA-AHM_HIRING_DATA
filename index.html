@@ -1570,27 +1570,18 @@ async function skipToNextLead() {
         btn.textContent = "Save Updated Entry";
       }
     }
-  function updateEntryCounterUI() {
+ function updateEntryCounterUI() {
       const el = document.getElementById("entryCounterText");
       if (!el) return;
 
-      const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount").textContent) || 0);
-      const current = navIndex >= 0 ? navIndex + 1 : 0;
+      const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount")?.textContent) || 0);
+      const remaining = Math.max(0, Number(document.getElementById("topQueueCount")?.textContent) || 0);
+      const current = currentLead ? 1 : 0;
 
-      // Backend queueRemaining already includes leadPocket + skippedLeadsQueue in updateQueueBadges()
-      const backendRem = (typeof currentQueueRemaining === "number" && !isNaN(currentQueueRemaining))
-        ? Math.max(0, currentQueueRemaining)
-        : 0;
+      const navCurrent = navIndex >= 0 ? navIndex + 1 : 0;
+      const displayTotal = todayDone + remaining + current;
 
-      // Exclude current active lead from backendRem only if > 0 so sum stays exact
-      const remWithoutCurrent = current > 0 ? Math.max(0, backendRem - 1) : backendRem;
-      const sumTotal = todayDone + remWithoutCurrent + current;
-
-      const displayTotal = current > 0
-        ? Math.max(navHistory.length, sumTotal)
-        : (todayDone + backendRem);
-
-      el.textContent = `${current} / ${displayTotal}`;
+      el.textContent = `${navCurrent} / ${displayTotal}`;
 
       const prevBtn = document.getElementById("prevBtn");
       if (prevBtn) {
