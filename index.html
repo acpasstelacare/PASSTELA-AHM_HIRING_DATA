@@ -1574,7 +1574,7 @@ async function skipToNextLead() {
  function updateEntryCounterUI() {
   const el = document.getElementById("entryCounterText");
   if (!el) return;
-
+    }
   const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount")?.textContent) || 0);
   const remaining = Math.max(0, Number(document.getElementById("topQueueCount")?.textContent) || 0);
   const current = currentLead ? 1 : 0;
@@ -1682,7 +1682,7 @@ function jumpToTypedMobile() {
     msgEl.className = "msg err";
     msgEl.textContent = `કુલ ${navHistory.length} entries જ ઉપલબ્ધ છે.`;
   }
-}
+
   </script>
 </body>
 </html>
