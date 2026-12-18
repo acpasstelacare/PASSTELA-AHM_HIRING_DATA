@@ -1575,15 +1575,14 @@ async function skipToNextLead() {
       if (!el) return;
 
       const current = navIndex >= 0 ? navIndex + 1 : 0;
-      const pocketAndSkipped = leadPocket.length + skippedLeadsQueue.length;
       const backendRem = (typeof currentQueueRemaining === "number" && !isNaN(currentQueueRemaining))
-        ? currentQueueRemaining
+        ? Math.max(0, currentQueueRemaining)
         : 0;
 
-      const totalRemaining = pocketAndSkipped + backendRem;
+      // Backend queueRemaining already includes remaining allotment; avoid double-counting pocket/skipped
       const displayTotal = current > 0
-        ? Math.max(navHistory.length, current + totalRemaining)
-        : totalRemaining;
+        ? Math.max(navHistory.length, backendRem)
+        : backendRem;
 
       el.textContent = `${current} / ${displayTotal}`;
 
