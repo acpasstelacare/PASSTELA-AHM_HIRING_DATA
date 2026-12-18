@@ -167,11 +167,7 @@
       gap: 10px;
       margin-top: 4px;
     }
-   <div class="btn-row-2" style="grid-template-columns: 1fr 1fr 1fr;">
-         <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
-         <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
-         <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
-       </div>
+   
     .primary-btn {
       width: 100%;
       background: #2563eb;
@@ -568,10 +564,11 @@
         <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો"></textarea>
 
         <div class="three-btn-group">
-          <div class="btn-row-2">
-            <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
-            <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
-          </div>
+          <div class="btn-row-2" style="grid-template-columns: 1fr 1fr 1fr;">
+  <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
+  <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
+  <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
+</div>
           <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
             REMOVE CONTACT REQUEST
           </button>
