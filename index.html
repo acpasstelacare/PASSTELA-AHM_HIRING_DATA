@@ -167,7 +167,23 @@
       gap: 10px;
       margin-top: 4px;
     }
-   
+   .btn-row-2 {
+      display: grid;
+      grid-template-columns: 0.85fr 1.3fr 0.85fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .btn-row-2 .prev-btn,
+    .btn-row-2 .primary-btn,
+    .btn-row-2 .next-btn {
+      width: 100%;
+      padding: 13px 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .btn-row-2 .primary-btn {
+      font-size: 15px;
+    }
     .primary-btn {
       width: 100%;
       background: #2563eb;
@@ -564,7 +580,11 @@
         <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો"></textarea>
 
         <div class="three-btn-group">
-          <div class="btn-row-2" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="btn-row-2">
+            <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
+            <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
+            <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
+          </div>
   <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
   <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
   <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
