@@ -718,7 +718,7 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwG68DxJuNMnOc5IiVmvyjVoWzKc-Vd2XxYr1LHBkk8GD5oEsDXPIhZXHFjSno-qP9m/exec";
-    const POCKET_SIZE = 5;
+    const POCKET_SIZE = 150;
 
     let sessionAuth = {
       loginId: "",
@@ -1648,16 +1648,15 @@ async function skipToNextLead() {
    msgEl.textContent = `Previous Entry ${navIndex + 1} / ${navHistory.length}: ${prevLead.mobile}`;
  }
 
- async function jumpToTypedMobile() {
+function jumpToTypedMobile() {
   const inputEl = document.getElementById("jumpMobileInput");
-  const goBtn = document.getElementById("jumpMobileBtn");
   const msgEl = document.getElementById("appMsg");
   const rawTyped = (inputEl.value || "").trim();
   const targetNum = Number(rawTyped);
 
   if (!rawTyped || !Number.isInteger(targetNum) || targetNum < 1) {
     msgEl.className = "msg err";
-    msgEl.textContent = "કૃપા કરીને માન્ય Entry Serial Number લખો (જેમ કે 15).";
+    msgEl.textContent = "કૃપા કરીને માન્ય Entry Number લખો (જેમ કે 15).";
     inputEl.focus();
     return;
   }
@@ -1667,45 +1666,23 @@ async function skipToNextLead() {
     recordLeadInHistory(currentSnap, false);
   }
 
-  const targetIdx = targetNum - 1;
-
-  // 1. Already loaded history માં હોય તો instant jump (0 network call)
-  if (targetIdx < navHistory.length) {
-    navIndex = targetIdx;
-    showLeadOnScreen(navHistory[targetIdx]);
-    msgEl.className = "msg ok";
-    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) પર jump થયું.`;
-    inputEl.value = "";
-    return;
-  }
-
-  // 2. Pocket માંથી history માં ખસેડો
-  while (leadPocket.length > 0 && navHistory.length <= targetIdx) {
+  while (leadPocket.length > 0) {
     const nextLead = leadPocket.shift();
     recordLeadInHistory(nextLead, false);
   }
 
+  const targetIdx = targetNum - 1;
   if (targetIdx < navHistory.length) {
     navIndex = targetIdx;
     showLeadOnScreen(navHistory[targetIdx]);
     msgEl.className = "msg ok";
-    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) પર jump થયું.`;
+    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) ખુલ્યું.`;
     inputEl.value = "";
-    return;
+  } else {
+    msgEl.className = "msg err";
+    msgEl.textContent = `કુલ ${navHistory.length} entries જ ઉપલબ્ધ છે.`;
   }
-
-  // 3. બાકી હોય તો એક જ batch call માં target સુધી મંગાવો (loop નહીં)
-  const missingCount = targetNum - navHistory.length;
-  const fetchSize = Math.min(Math.max(missingCount, POCKET_SIZE), 50);
-
-  const skipList = Array.from(sessionShownMobiles).filter(m => !repeatYesMobilesSet.has(m));
-  if (currentCleanMobile && !repeatYesMobilesSet.has(currentCleanMobile)) {
-    skipList.push(currentCleanMobile);
-  }
-  skippedMobilesSet.forEach(m => {
-    if (!repeatYesMobilesSet.has(m)) skipList.push(m);
-  });
-
+}
   if (goBtn) goBtn.disabled = true;
   msgEl.className = "msg ok";
   msgEl.textContent = `Entry #${targetNum} load થઈ રહ્યું છે...`;
