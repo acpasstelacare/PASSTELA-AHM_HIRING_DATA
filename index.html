@@ -1569,18 +1569,28 @@ async function skipToNextLead() {
         btn.textContent = "Save Updated Entry";
       }
     }
-    function updateEntryCounterUI() {
-   const el = document.getElementById("entryCounterText");
-   if (!el) return;
-   const total = navHistory.length;
-   const current = navIndex >= 0 ? navIndex + 1 : 0;
-   el.textContent = `${current} / ${total}`;
+   function updateEntryCounterUI() {
+      const el = document.getElementById("entryCounterText");
+      if (!el) return;
 
-   const prevBtn = document.getElementById("prevBtn");
-   if (prevBtn) {
-     prevBtn.disabled = navIndex <= 0;
-   }
- }
+      const current = navIndex >= 0 ? navIndex + 1 : 0;
+      const pocketAndSkipped = leadPocket.length + skippedLeadsQueue.length;
+      const backendRem = (typeof currentQueueRemaining === "number" && !isNaN(currentQueueRemaining))
+        ? currentQueueRemaining
+        : 0;
+
+      const totalRemaining = pocketAndSkipped + backendRem;
+      const displayTotal = current > 0
+        ? Math.max(navHistory.length, current + totalRemaining)
+        : totalRemaining;
+
+      el.textContent = `${current} / ${displayTotal}`;
+
+      const prevBtn = document.getElementById("prevBtn");
+      if (prevBtn) {
+        prevBtn.disabled = navIndex <= 0;
+      }
+    }
 
  function captureCurrentLeadSnapshot() {
    if (!currentLead && !currentCleanMobile) return null;
