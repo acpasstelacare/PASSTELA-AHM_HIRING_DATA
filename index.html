@@ -1338,42 +1338,7 @@ async function skipToNextLead() {
      document.getElementById("mobileDisplay").textContent = "-";
      refreshContactLinks();
      await refillFiveNumberPocket(true, true);
-   }
- }
-
-      const skippedItem = {
-        rowNumber: currentLead.rowNumber,
-        mobile: currentRawMobile,
-        cleanMobile: currentCleanMobile,
-        name: document.getElementById("candName").value.trim() || currentLead.name || "",
-        cityArea: document.getElementById("candCityArea").value.trim() || currentLead.cityArea || "",
-        gender: document.getElementById("candGender").value.trim() || currentLead.gender || "",
-        service: document.getElementById("candService").value.trim() || currentLead.service || "",
-        attemptCount: currentLead.attemptCount || 0,
-        isRepeatToday: currentLead.isRepeatToday || false
-      };
-
-      skippedLeadsQueue.push(skippedItem);
-      skippedMobilesSet.add(currentCleanMobile);
-
-      currentLead = null;
-      currentRawMobile = "";
-      currentCleanMobile = "";
-      clearFormFields();
-
-      if (leadPocket.length > 0) {
-        const nextLead = leadPocket.shift();
-        showLeadOnScreen(nextLead);
-        msgEl.className = "msg ok";
-        msgEl.textContent = `${skippedItem.mobile} skip થયું — બાકીની entries પૂર્ણ થયા પછી ફરી load થશે.`;
-        if (leadPocket.length <= 1) {
-          refillFiveNumberPocket(false, true);
-        }
-      } else {
-        document.getElementById("mobileDisplay").textContent = "-";
-        refreshContactLinks();
-        await refillFiveNumberPocket(true, true);
-      }
+   }    
     }
 
     async function handleRemoveContactRequest() {
