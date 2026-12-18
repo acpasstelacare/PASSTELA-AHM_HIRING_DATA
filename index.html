@@ -167,11 +167,11 @@
       gap: 10px;
       margin-top: 4px;
     }
-    .btn-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+   <div class="btn-row-2" style="grid-template-columns: 1fr 1fr 1fr;">
+         <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
+         <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
+         <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
+       </div>
     .primary-btn {
       width: 100%;
       background: #2563eb;
@@ -394,6 +394,63 @@
       margin: 0 auto;
       border-radius: 6px;
     }
+    .prev-btn {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .prev-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .entry-counter-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .entry-badge {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .jump-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .jump-row input {
+      margin-bottom: 0;
+      flex: 1;
+      font-size: 14px;
+      padding: 9px 10px;
+    }
+    .jump-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -437,6 +494,10 @@
 
       <div class="card">
         <div class="mobile-box">
+          <div class="jump-row">
+         <input type="text" id="jumpMobileInput" placeholder="Direct number પર જવા 10-digit લખો" maxlength="15" onkeydown="if(event.key==='Enter') jumpToTypedMobile()" />
+         <button type="button" id="jumpMobileBtn" class="jump-btn" onclick="jumpToTypedMobile()">Go</button>
+       </div>
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
           <div id="mobileDisplay" class="mobile-number-display">-</div>
           <div class="action-row-3">
@@ -444,6 +505,10 @@
             <a id="smsLink" href="#" class="sms-btn">✉️ SMS</a>
             <a id="waLink" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 WhatsApp</a>
           </div>
+          <div class="entry-counter-box">
+       <span>Active Entry</span>
+       <span id="entryCounterText" class="entry-badge">0 / 0</span>
+     </div>
         </div>
 
         <label for="candName">Name</label>
@@ -664,6 +729,7 @@ function clearSessionStorage() {
 
 async function restoreSessionIfAny() {
   let saved = null;
+  navHistory = []; navIndex = -1; updateEntryCounterUI();
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     if (raw) saved = JSON.parse(raw);
@@ -710,6 +776,8 @@ window.addEventListener("DOMContentLoaded", function () {
     let sessionShownMobiles = new Set();
     let repeatYesMobilesSet = new Set();
     let currentQueueRemaining = null;
+    let navHistory = [];
+    let navIndex = -1;
     let currentEstimatedSeconds = 3;
 
     let countdownInterval = null;
@@ -854,7 +922,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
       const password = document.getElementById("password").value.trim();
       const msgEl = document.getElementById("loginMsg");
       const btn = document.getElementById("loginBtn");
-
+navHistory = []; navIndex = -1; updateEntryCounterUI();
       msgEl.className = "msg err";
       msgEl.textContent = "";
 
@@ -903,6 +971,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
     async function doLogout() {
       stopRealtimeClock(true);
       retryAttemptCount = 0;
+      navHistory = []; navIndex = -1; updateEntryCounterUI();
 
       const prevAuth = { ...sessionAuth };
       sessionAuth = { loginId: "", password: "", operatorName: "" };
@@ -953,6 +1022,7 @@ We want to contact you for patient care work. If you want to do this kind of wor
 
       refreshContactLinks();
       setActionButtonsDisabled(false);
+      recordLeadInHistory(lead, true);
     }
 
     function recycleSkippedLeadsIntoPocket(activateImmediately = false) {
@@ -1231,13 +1301,48 @@ We want to contact you for patient care work. If you want to do this kind of wor
       }
     }
 
-    async function skipToNextLead() {
-      const msgEl = document.getElementById("appMsg");
-      if (!currentLead || !currentCleanMobile) {
-        msgEl.className = "msg err";
-        msgEl.textContent = "Skip કરવા માટે કોઈ active number નથી.";
-        return;
-      }
+async function skipToNextLead() {
+   const msgEl = document.getElementById("appMsg");
+   if (!currentLead || !currentCleanMobile) {
+     msgEl.className = "msg err";
+     msgEl.textContent = "Skip કરવા માટે કોઈ active number નથી.";
+     return;
+   }
+
+   const snap = captureCurrentLeadSnapshot();
+   if (snap) {
+     recordLeadInHistory(snap, false);
+     skippedLeadsQueue.push(snap);
+     skippedMobilesSet.add(snap.cleanMobile);
+   }
+
+   if (navIndex + 1 < navHistory.length) {
+     navIndex++;
+     showLeadOnScreen(navHistory[navIndex]);
+     msgEl.className = "msg ok";
+     msgEl.textContent = `Entry ${navIndex + 1} / ${navHistory.length} loaded.`;
+     return;
+   }
+
+   currentLead = null;
+   currentRawMobile = "";
+   currentCleanMobile = "";
+   clearFormFields();
+
+   if (leadPocket.length > 0) {
+     const nextLead = leadPocket.shift();
+     showLeadOnScreen(nextLead);
+     msgEl.className = "msg ok";
+     msgEl.textContent = `${snap.mobile} skip થયું — નવો number loaded.`;
+     if (leadPocket.length <= 1) {
+       refillFiveNumberPocket(false, true);
+     }
+   } else {
+     document.getElementById("mobileDisplay").textContent = "-";
+     refreshContactLinks();
+     await refillFiveNumberPocket(true, true);
+   }
+ }
 
       const skippedItem = {
         rowNumber: currentLead.rowNumber,
@@ -1484,6 +1589,125 @@ We want to contact you for patient care work. If you want to do this kind of wor
         btn.textContent = "Save Updated Entry";
       }
     }
+    function updateEntryCounterUI() {
+   const el = document.getElementById("entryCounterText");
+   if (!el) return;
+   const total = navHistory.length;
+   const current = navIndex >= 0 ? navIndex + 1 : 0;
+   el.textContent = `${current} / ${total}`;
+
+   const prevBtn = document.getElementById("prevBtn");
+   if (prevBtn) {
+     prevBtn.disabled = navIndex <= 0;
+   }
+ }
+
+ function captureCurrentLeadSnapshot() {
+   if (!currentLead && !currentCleanMobile) return null;
+   return {
+     rowNumber: currentLead ? currentLead.rowNumber : "",
+     mobile: currentRawMobile || (currentLead && currentLead.mobile) || "",
+     cleanMobile: currentCleanMobile || (currentLead && currentLead.cleanMobile) || "",
+     name: document.getElementById("candName").value.trim(),
+     cityArea: document.getElementById("candCityArea").value.trim(),
+     gender: document.getElementById("candGender").value.trim(),
+     service: document.getElementById("candService").value.trim(),
+     attemptCount: currentLead ? (currentLead.attemptCount || 0) : 0,
+     isRepeatToday: currentLead ? Boolean(currentLead.isRepeatToday) : false
+   };
+ }
+
+ function recordLeadInHistory(lead, moveToIt = true) {
+   if (!lead) return;
+   const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
+   const existingIdx = navHistory.findIndex(item => item.cleanMobile === m10);
+
+   if (existingIdx >= 0) {
+     navHistory[existingIdx] = { ...navHistory[existingIdx], ...lead, cleanMobile: m10 };
+     if (moveToIt) navIndex = existingIdx;
+   } else {
+     navHistory.push({ ...lead, cleanMobile: m10 });
+     if (moveToIt) navIndex = navHistory.length - 1;
+   }
+   updateEntryCounterUI();
+   function goToPreviousLead() {
+   const msgEl = document.getElementById("appMsg");
+   if (navIndex <= 0 || !navHistory.length) {
+     msgEl.className = "msg err";
+     msgEl.textContent = "પાછા જવા માટે કોઈ previous number નથી.";
+     return;
+   }
+
+   const currentSnap = captureCurrentLeadSnapshot();
+   if (currentSnap) {
+     recordLeadInHistory(currentSnap, false);
+   }
+
+   navIndex--;
+   const prevLead = navHistory[navIndex];
+   showLeadOnScreen(prevLead);
+   msgEl.className = "msg ok";
+   msgEl.textContent = `Previous Entry ${navIndex + 1} / ${navHistory.length}: ${prevLead.mobile}`;
+ }
+
+ function jumpToTypedMobile() {
+   const inputEl = document.getElementById("jumpMobileInput");
+   const msgEl = document.getElementById("appMsg");
+   const rawTyped = (inputEl.value || "").trim();
+   const clean10 = rawTyped.replace(/[^0-9]/g, "").slice(-10);
+
+   if (clean10.length < 10) {
+     msgEl.className = "msg err";
+     msgEl.textContent = "કૃપા કરીને માન્ય 10-અંકનો Mobile Number લખો.";
+     inputEl.focus();
+     return;
+   }
+
+   const currentSnap = captureCurrentLeadSnapshot();
+   if (currentSnap) {
+     recordLeadInHistory(currentSnap, false);
+   }
+
+   const histIdx = navHistory.findIndex(item => item.cleanMobile === clean10);
+   if (histIdx >= 0) {
+     navIndex = histIdx;
+     showLeadOnScreen(navHistory[histIdx]);
+     msgEl.className = "msg ok";
+     msgEl.textContent = `History માંથી ${navHistory[histIdx].mobile} પર jump થયું.`;
+     inputEl.value = "";
+     return;
+   }
+
+   const pocketIdx = leadPocket.findIndex(item => {
+     const pm = item.cleanMobile || String(item.mobile || "").replace(/[^0-9]/g, "").slice(-10);
+     return pm === clean10;
+   });
+   if (pocketIdx >= 0) {
+     const [found] = leadPocket.splice(pocketIdx, 1);
+     showLeadOnScreen(found);
+     msgEl.className = "msg ok";
+     msgEl.textContent = `Pocket માંથી ${found.mobile} પર jump થયું.`;
+     inputEl.value = "";
+     return;
+   }
+
+   const directLead = {
+     rowNumber: "",
+     mobile: rawTyped,
+     cleanMobile: clean10,
+     name: "",
+     cityArea: "",
+     gender: "",
+     service: "",
+     attemptCount: 0,
+     isRepeatToday: false
+   };
+   showLeadOnScreen(directLead);
+   msgEl.className = "msg ok";
+   msgEl.textContent = `Direct ${clean10} પર jump થયું.`;
+   inputEl.value = "";
+ }
+ }
   </script>
 </body>
 </html>
