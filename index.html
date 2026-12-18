@@ -1682,55 +1682,7 @@ function jumpToTypedMobile() {
     msgEl.className = "msg err";
     msgEl.textContent = `કુલ ${navHistory.length} entries જ ઉપલબ્ધ છે.`;
   }
-}
-  if (goBtn) goBtn.disabled = true;
-  msgEl.className = "msg ok";
-  msgEl.textContent = `Entry #${targetNum} load થઈ રહ્યું છે...`;
 
-  try {
-    const data = await singlePostAttempt({
-      action: "getBatchNumbers",
-      batchSize: fetchSize,
-      skipMobiles: skipList,
-      loginId: sessionAuth.loginId,
-      password: sessionAuth.password
-    }, 45000);
-
-    if (typeof data.todayCompleted === "number") {
-      document.getElementById("todayDoneCount").textContent = data.todayCompleted;
-    }
-
-    if (data && data.ok && Array.isArray(data.leads) && data.leads.length > 0) {
-      for (let i = 0; i < data.leads.length; i++) {
-        const item = data.leads[i];
-        const m10 = item.cleanMobile || String(item.mobile || "").replace(/[^0-9]/g, "").slice(-10);
-        const alreadyInHist = navHistory.some(x => x.cleanMobile === m10);
-        if (!alreadyInHist) {
-          recordLeadInHistory({ ...item, cleanMobile: m10 }, false);
-        }
-      }
-      updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
-    }
-  } catch (err) {
-    msgEl.className = "msg err";
-    msgEl.textContent = "Jump load કરવામાં network error આવ્યો.";
-    if (goBtn) goBtn.disabled = false;
-    return;
-  }
-
-  if (goBtn) goBtn.disabled = false;
-
-  if (targetIdx < navHistory.length) {
-    navIndex = targetIdx;
-    showLeadOnScreen(navHistory[targetIdx]);
-    msgEl.className = "msg ok";
-    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) પર jump થયું.`;
-    inputEl.value = "";
-  } else {
-    msgEl.className = "msg err";
-    msgEl.textContent = `Entry #${targetNum} ઉપલબ્ધ નથી (કુલ ${navHistory.length} entries load થઈ છે).`;
-  }
-}
   </script>
 </body>
 </html>
