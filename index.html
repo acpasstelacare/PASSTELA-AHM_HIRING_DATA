@@ -1592,6 +1592,7 @@ async function skipToNextLead() {
      if (moveToIt) navIndex = navHistory.length - 1;
    }
    updateEntryCounterUI();
+ }
    function goToPreviousLead() {
    const msgEl = document.getElementById("appMsg");
    if (navIndex <= 0 || !navHistory.length) {
@@ -1668,7 +1669,6 @@ async function skipToNextLead() {
    msgEl.className = "msg ok";
    msgEl.textContent = `Direct ${clean10} પર jump થયું.`;
    inputEl.value = "";
- }
  }
   </script>
 </body>
