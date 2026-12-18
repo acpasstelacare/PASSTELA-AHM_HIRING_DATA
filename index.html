@@ -795,6 +795,7 @@ window.addEventListener("DOMContentLoaded", function () {
     let navHistory = [];
     let navIndex = -1;
     let currentEstimatedSeconds = 3;
+    let sessionAllottedTotal = null;
 
     let countdownInterval = null;
     let autoRetryTimeout = null;
@@ -1571,23 +1572,33 @@ async function skipToNextLead() {
       }
     }
  function updateEntryCounterUI() {
-      const el = document.getElementById("entryCounterText");
-      if (!el) return;
+  const el = document.getElementById("entryCounterText");
+  if (!el) return;
 
-      const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount")?.textContent) || 0);
-      const remaining = Math.max(0, Number(document.getElementById("topQueueCount")?.textContent) || 0);
-      const current = currentLead ? 1 : 0;
+  const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount")?.textContent) || 0);
+  const remaining = Math.max(0, Number(document.getElementById("topQueueCount")?.textContent) || 0);
+  const current = currentLead ? 1 : 0;
+  const navCurrent = navIndex >= 0 ? navIndex + 1 : 0;
 
-      const navCurrent = navIndex >= 0 ? navIndex + 1 : 0;
-      const displayTotal = todayDone + remaining + current;
+  const computedTotal = todayDone + remaining + current;
+  if (sessionAllottedTotal === null && computedTotal > 0) {
+    sessionAllottedTotal = computedTotal;
+  }
+  if (sessionAllottedTotal !== null && computedTotal > sessionAllottedTotal) {
+    sessionAllottedTotal = computedTotal;
+  }
 
-      el.textContent = `${navCurrent} / ${displayTotal}`;
+  const displayTotal = sessionAllottedTotal !== null
+    ? Math.max(sessionAllottedTotal, navCurrent)
+    : computedTotal;
 
-      const prevBtn = document.getElementById("prevBtn");
-      if (prevBtn) {
-        prevBtn.disabled = navIndex <= 0;
-      }
-    }
+  el.textContent = `${navCurrent} / ${displayTotal}`;
+
+  const prevBtn = document.getElementById("prevBtn");
+  if (prevBtn) {
+    prevBtn.disabled = navIndex <= 0;
+  }
+}
 
  function captureCurrentLeadSnapshot() {
    if (!currentLead && !currentCleanMobile) return null;
