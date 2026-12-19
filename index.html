@@ -522,11 +522,16 @@
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
 <div id="newNumberBadge" class="new-num-badge">NEW NUMBER (NOT IN TODAY'S LIST)</div>
 <div id="mobileDisplay" class="mobile-number-display">-</div>
+          
           <div class="action-row-3">
             <a id="callLink" href="tel:" class="call-btn">📞 Call</a>
             <a id="smsLink" href="#" class="sms-btn">✉️ SMS</a>
             <a id="waLink" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 WhatsApp</a>
           </div>
+          <button type="button" id="showHistoryBtn" class="secondary-btn" style="width:100%; margin-top:10px;" onclick="handleShowAllHistory()">
+            📜 Show All History
+          </button>
+          <div id="historyCountHint" class="msg ok" style="margin-top:6px; font-size:13px;"></div>
           <div class="entry-counter-box">
        <span>Active Entry</span>
        <span id="entryCounterText" class="entry-badge">0 / 0</span>
@@ -600,9 +605,7 @@
           <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
             REMOVE CONTACT REQUEST
           </button>
-        <button type="button" id="showHistoryBtn" class="secondary-btn" style="width:100%; margin-top:8px;" onclick="handleShowAllHistory()">
-  📜 Show All History
-</button>
+       
 <div id="historyCountHint" class="msg ok" style="margin-top:6px; font-size:13px;"></div>
         </div>
 
@@ -1987,7 +1990,7 @@ async function handleShowAllHistory() {
 
     if (hint) {
       hint.className = "msg ok";
-      hint.textContent = `Google Sheet માં કુલ ${totalCount} entries છે. Details જોવા ફરી Show All History દબાવો.`;
+      hint.textContent = "SEE ALL FOLLOW UPS";
     }
     btn.textContent = `📜 Show All History (${totalCount} — Open Page)`;
   } catch (err) {
