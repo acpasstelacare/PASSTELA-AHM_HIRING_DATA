@@ -1945,16 +1945,16 @@ async function handleShowAllHistory() {
 
   // 2nd press for the SAME mobile -> open separate webpage with details
   if (historyClickState.mobile === mob10 && historyClickState.data) {
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.open();
-      win.document.write(renderHistoryReportHtml(historyClickState.data));
-      win.document.close();
-    } else if (hint) {
-      hint.className = "msg err";
-      hint.textContent = "Popup blocked છે — browser માં popups allow કરો.";
-    }
-    return;
+      const htmlStr = renderHistoryReportHtml(historyClickState.data);
+      const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      if (!win && hint) {
+        hint.className = "msg err";
+        hint.textContent = "Popup blocked છે — browser માં popups allow કરો.";
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
   }
 
   // 1st press -> fetch only count & cache details for 2nd press
