@@ -805,6 +805,7 @@ window.addEventListener("DOMContentLoaded", function () {
     let currentCleanMobile = "";
     let sessionShownMobiles = new Set();
     let repeatYesMobilesSet = new Set();
+    let allottedMobilesSet = new Set();
     let currentQueueRemaining = null;
     let navHistory = [];
     let navIndex = -1;
@@ -982,6 +983,7 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
         currentCleanMobile = "";
         sessionShownMobiles.clear();
         repeatYesMobilesSet.clear();
+        allottedMobilesSet.clear();
         clearFormFields();
 
         document.getElementById("opNameDisplay").textContent = data.operatorName;
@@ -1042,11 +1044,13 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
         sessionShownMobiles.add(currentCleanMobile);
       }
 
-      document.getElementById("mobileDisplay").textContent = lead.mobile;
-const badgeEl = document.getElementById("newNumberBadge");
-if (badgeEl) {
-  badgeEl.style.display = lead.isNewNumber ? "block" : "none";
-}
+     document.getElementById("mobileDisplay").textContent = lead.mobile || lead.cleanMobile || "-";
+      const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
+      const isNew = Boolean(m10) && (lead.isNewNumber === true || !allottedMobilesSet.has(m10));
+      const badgeEl = document.getElementById("newNumberBadge");
+      if (badgeEl) {
+        badgeEl.style.display = isNew ? "block" : "none";
+      }
       document.getElementById("candName").value = lead.name || "";
       document.getElementById("candCityArea").value = lead.cityArea || "";
       document.getElementById("candGender").value = lead.gender || "";
@@ -1136,6 +1140,8 @@ if (badgeEl) {
           for (let i = 0; i < data.leads.length; i++) {
             const item = data.leads[i];
             const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
+            const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
+if (m10) allottedMobilesSet.add(m10);
             const alreadyInPocket = leadPocket.some(x => x.cleanMobile === m10);
             const isCurrent = currentLead && currentLead.cleanMobile === m10;
             const isSkipped = skippedMobilesSet.has(m10);
