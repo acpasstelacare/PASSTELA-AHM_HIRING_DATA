@@ -1988,9 +1988,9 @@ async function handleShowAllHistory() {
     const totalCount = Array.isArray(res.entries) ? res.entries.length : Number(res.totalCount || 0);
     historyClickState = { mobile: mob10, count: totalCount, data: res };
 
-    if (hint) {
+if (hint) {
       hint.className = "msg ok";
-      hint.textContent = "SEE ALL FOLLOW UPS";
+      hint.textContent = `FOLLOW UP COUNT <${totalCount}>`;
     }
     btn.textContent = `📜 Show All History (${totalCount} — Open Page)`;
   } catch (err) {
