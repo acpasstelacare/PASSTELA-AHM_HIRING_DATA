@@ -508,7 +508,7 @@
       <div class="card">
         <div class="mobile-box">
           <div class="jump-row">
-         <input type="text" id="jumpMobileInput" placeholder="Entry number લખો (e.g. 15)" maxlength="5" onkeydown="if(event.key==='Enter') jumpToTypedMobile()" />
+         <input type="text" id="jumpMobileInput" placeholder="Entry number (e.g. 15) અથવા Mobile" onkeydown="if(event.key==='Enter') jumpToTypedMobile()" />
          <button type="button" id="jumpMobileBtn" class="jump-btn" onclick="jumpToTypedMobile()">Go</button>
        </div>
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
@@ -1650,40 +1650,121 @@ function updateEntryCounterUI() {
    msgEl.textContent = `Previous Entry ${navIndex + 1} / ${navHistory.length}: ${prevLead.mobile}`;
  }
 
+function normalizeMobile10Js(rawVal) {
+  return String(rawVal || "").replace(/[^0-9]/g, "").slice(-10);
+}
+
+function setNewNumberFlagUI(isNew, mobileText) {
+  const msgEl = document.getElementById("appMsg");
+  if (!msgEl) return;
+  if (isNew) {
+    msgEl.className = "msg err";
+    msgEl.textContent = `NEW NUMBER FLAG: ${mobileText} — આજની allotted list માં નથી, નવો number તરીકે load થયો છે.`;
+  } else {
+    msgEl.className = "msg ok";
+    msgEl.textContent = `${mobileText} — આજની allotted list માંથી load થયો છે.`;
+  }
+}
+
+function findLeadInAllottedLists(cleanMob10) {
+  const inHist = navHistory.find(item => normalizeMobile10Js(item.cleanMobile || item.mobile) === cleanMob10);
+  if (inHist) return { lead: inHist, isNew: false };
+
+  const inPocket = leadPocket.find(item => normalizeMobile10Js(item.cleanMobile || item.mobile) === cleanMob10);
+  if (inPocket) return { lead: inPocket, isNew: false };
+
+  const inSkipped = skippedLeadsQueue.find(item => normalizeMobile10Js(item.cleanMobile || item.mobile) === cleanMob10);
+  if (inSkipped) return { lead: inSkipped, isNew: false };
+
+  return null;
+}
+
 function jumpToTypedMobile() {
   const inputEl = document.getElementById("jumpMobileInput");
   const msgEl = document.getElementById("appMsg");
   const rawTyped = (inputEl.value || "").trim();
-  const targetNum = Number(rawTyped);
+  const digitsOnly = rawTyped.replace(/[^0-9]/g, "");
 
-  if (!rawTyped || !Number.isInteger(targetNum) || targetNum < 1) {
+  if (!digitsOnly) {
     msgEl.className = "msg err";
-    msgEl.textContent = "કૃપા કરીને માન્ય Entry Number લખો (જેમ કે 15).";
+    msgEl.textContent = "કૃપા કરીને Entry Number (1-5 અંક) અથવા Mobile Number લખો.";
+    inputEl.focus();
+    return;
+  }
+
+  // Case A: <= 5 digits -> Existing Entry Number behavior
+  if (digitsOnly.length <= 5) {
+    const targetNum = Number(digitsOnly);
+    if (!Number.isInteger(targetNum) || targetNum < 1) {
+      msgEl.className = "msg err";
+      msgEl.textContent = "માન્ય Entry Number લખો (જેમ કે 15).";
+      inputEl.focus();
+      return;
+    }
+
+    const currentSnap = captureCurrentLeadSnapshot();
+    if (currentSnap) recordLeadInHistory(currentSnap, false);
+
+    while (leadPocket.length > 0) {
+      const nextLead = leadPocket.shift();
+      recordLeadInHistory(nextLead, false);
+    }
+
+    const targetIdx = targetNum - 1;
+    if (targetIdx < navHistory.length) {
+      navIndex = targetIdx;
+      showLeadOnScreen(navHistory[targetIdx]);
+      msgEl.className = "msg ok";
+      msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) ખુલ્યું.`;
+      inputEl.value = "";
+    } else {
+      msgEl.className = "msg err";
+      msgEl.textContent = `કુલ ${navHistory.length} entries જ ઉપલબ્ધ છે.`;
+    }
+    return;
+  }
+
+  // Case B: > 5 digits -> Treat as Mobile Number
+  const cleanMob10 = digitsOnly.slice(-10);
+  if (cleanMob10.length < 10) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "કૃપા કરીને માન્ય 10-અંકનો Mobile Number લખો.";
     inputEl.focus();
     return;
   }
 
   const currentSnap = captureCurrentLeadSnapshot();
-  if (currentSnap) {
-    recordLeadInHistory(currentSnap, false);
-  }
+  if (currentSnap) recordLeadInHistory(currentSnap, false);
 
-  while (leadPocket.length > 0) {
-    const nextLead = leadPocket.shift();
-    recordLeadInHistory(nextLead, false);
-  }
-
-  const targetIdx = targetNum - 1;
-  if (targetIdx < navHistory.length) {
-    navIndex = targetIdx;
-    showLeadOnScreen(navHistory[targetIdx]);
-    msgEl.className = "msg ok";
-    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) ખુલ્યું.`;
+  const matched = findLeadInAllottedLists(cleanMob10);
+  if (matched) {
+    const leadToLoad = { ...matched.lead, isNewNumber: false };
+    recordLeadInHistory(leadToLoad, true);
+    showLeadOnScreen(leadToLoad);
+    setNewNumberFlagUI(false, leadToLoad.mobile || cleanMob10);
     inputEl.value = "";
-  } else {
-    msgEl.className = "msg err";
-    msgEl.textContent = `કુલ ${navHistory.length} entries જ ઉપલબ્ધ છે.`;
+    return;
   }
+
+  // Not in today's allotted lists -> Load with NEW NUMBER flag
+  const newLead = {
+    rowNumber: "",
+    mobile: cleanMob10,
+    cleanMobile: cleanMob10,
+    name: "",
+    cityArea: "",
+    gender: "",
+    service: "",
+    attemptCount: 0,
+    isRepeatToday: false,
+    isNewNumber: true
+  };
+
+  recordLeadInHistory(newLead, true);
+  showLeadOnScreen(newLead);
+  clearFormFields();
+  setNewNumberFlagUI(true, cleanMob10);
+  inputEl.value = "";
 }
   </script>
 </body>
