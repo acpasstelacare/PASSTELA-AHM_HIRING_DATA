@@ -1,1 +1,1689 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passtela Care Pvt Ltd - Calling & Follow-Up</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 14px;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+    h2, h3 {
+      margin: 0 0 14px 0;
+      color: #1e293b;
+    }
+    h2 { font-size: 20px; text-align: center; }
+    h3 { font-size: 17px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      gap: 8px;
+    }
+    .brand-badge {
+      background: #0ea5e9;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .logout-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .update-entry-btn {
+      width: 100%;
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mobile-box {
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .mobile-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #1d4ed8;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .mobile-number-display {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 1px;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+    .action-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .call-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 11px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .sms-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 11px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .wa-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #15803d;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 11px 6px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .three-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+   .btn-row-2 {
+      display: grid;
+      grid-template-columns: 0.85fr 1.3fr 0.85fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .btn-row-2 .prev-btn,
+    .btn-row-2 .primary-btn,
+    .btn-row-2 .next-btn {
+      width: 100%;
+      padding: 13px 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .btn-row-2 .primary-btn {
+      font-size: 15px;
+    }
+    .primary-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .next-btn {
+      width: 100%;
+      background: #475569;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .next-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .remove-contact-btn {
+      width: 100%;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .remove-contact-btn:disabled {
+      background: #fca5a5;
+      cursor: not-allowed;
+    }
+    .secondary-btn {
+      background: #475569;
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .retry-btn {
+      background: #0f52ba;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .queue-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      color: #1e293b;
+      display: none;
+    }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .clock-pill {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .retry-row {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .req { color: #dc2626; }
+    .msg {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 20px;
+    }
+    .err { color: #dc2626; }
+    .ok { color: #16a34a; }
+
+    /* MODALS */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 999;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      max-width: 460px;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+    }
+    .confirm-card {
+      max-width: 400px;
+      margin: 70px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+      text-align: center;
+    }
+    .confirm-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .confirm-sub {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+    .confirm-btn-yes {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .confirm-btn-no {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .confirm-btn-cancel {
+      width: 100%;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .close-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lookup-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lookup-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+   .site-header-banner {
+      width: 100%;
+      margin: 0 0 14px 0;
+      text-align: center;
+      background: #ffffff;
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .site-header-banner img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .prev-btn {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .prev-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .entry-counter-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .entry-badge {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .jump-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .jump-row input {
+      margin-bottom: 0;
+      flex: 1;
+      font-size: 14px;
+      padding: 9px 10px;
+    }
+    .jump-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+<div class="site-header-banner">
+  <img src="./HEADER.png" alt="PASSTELA CARE" />
+</div>
+    <!-- LOGIN SCREEN -->
+    <div id="loginCard" class="card">
+      <h2>Operator Login</h2>
+      <label for="loginId">Login ID <span class="req">*</span></label>
+      <input type="text" id="loginId" placeholder="Login ID દાખલ કરો" autocomplete="username" />
+
+      <label for="password">Password <span class="req">*</span></label>
+      <input type="password" id="password" placeholder="Password દાખલ કરો" autocomplete="current-password" />
+
+      <button id="loginBtn" class="primary-btn" onclick="doLogin()">Login</button>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+
+    <!-- CALLING & FOLLOW-UP SCREEN -->
+    <div id="appSection" style="display:none;">
+      <div class="topbar">
+        <div>
+          <div style="font-weight:bold;">
+            <span id="opNameDisplay">Operator</span>
+          </div>
+          <div style="font-size:12px; color:#cbd5e1;">
+            Today Done: <span id="todayDoneCount">0</span> | Remaining: <span id="topQueueCount">-</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+         
+          <button class="logout-btn" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+
+      <button type="button" class="update-entry-btn" onclick="openUpdateEntryModal()">
+        ✏️ Update Entry (આજની Submitted Entry બદલો)
+      </button>
+
+      <div class="card">
+        <div class="mobile-box">
+          <div class="jump-row">
+         <input type="text" id="jumpMobileInput" placeholder="Entry number લખો (e.g. 15)" maxlength="5" onkeydown="if(event.key==='Enter') jumpToTypedMobile()" />
+         <button type="button" id="jumpMobileBtn" class="jump-btn" onclick="jumpToTypedMobile()">Go</button>
+       </div>
+          <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
+          <div id="mobileDisplay" class="mobile-number-display">-</div>
+          <div class="action-row-3">
+            <a id="callLink" href="tel:" class="call-btn">📞 Call</a>
+            <a id="smsLink" href="#" class="sms-btn">✉️ SMS</a>
+            <a id="waLink" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 WhatsApp</a>
+          </div>
+          <div class="entry-counter-box">
+       <span>Active Entry</span>
+       <span id="entryCounterText" class="entry-badge">0 / 0</span>
+     </div>
+        </div>
+
+        <label for="candName">Name</label>
+        <input type="text" id="candName" placeholder="નામ દાખલ કરો" oninput="refreshContactLinks()" />
+
+        <label for="candCityArea">City / Area</label>
+        <input type="text" id="candCityArea" placeholder="City / Area દાખલ કરો" oninput="refreshContactLinks()" />
+
+        <div class="grid-2">
+          <div>
+            <label for="candGender">Gender (MALE / FEMALE)</label>
+            <select id="candGender">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="candService">Service</label>
+            <select id="candService">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="CT">CT</option>
+              <option value="NR">NR</option>
+              <option value="COMBO">COMBO</option>
+              <option value="PHY">PHY</option>
+              <option value="DR">DR</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="followUpStatus">Follow Up Status <span class="req">*</span></label>
+        <select id="followUpStatus" required>
+          <option value="">-- Status પસંદ કરો (Compulsory) --</option>
+          <option value="NOT CONNECTED">NOT CONNECTED</option>
+          <option value="LOST - INVALID NUMBER">LOST - INVALID NUMBER</option>
+          <option value="INCOMMING STOPPED">INCOMMING STOPPED</option>
+          <option value="RINGING">RINGING</option>
+          <option value="ASK SOMEBODY">ASK SOMEBODY</option>
+          <option value="ON DUTY">ON DUTY</option>
+          <option value="READY FOR INTERVIEW">READY FOR INTERVIEW</option>
+          <option value="INTERESTED AFTER FEW DAYS">INTERESTED AFTER FEW DAYS</option>
+          <option value="LOST DUE TO AREA / CITY">LOST DUE TO AREA / CITY</option>
+          <option value="LOST REQUIRED COUPLE DUTY">LOST REQUIRED COUPLE DUTY</option>
+          <option value="HOUSE HOLD WORK">HOUSE HOLD WORK</option>
+          <option value="NEED BABY CARE WORK ONLY">NEED BABY CARE WORK ONLY</option>
+          <option value="LOST DUE TO O PER WORK">LOST DUE TO O PER WORK</option>
+          <option value="LOST HIGH SALARY REQUIRED">LOST HIGH SALARY REQUIRED</option>
+          <option value="INTERESTED IN COMBO WORK">INTERESTED IN COMBO WORK</option>
+          <option value="CALL BACK">CALL BACK</option>
+          <option value="NOT AVAILABLE">NOT AVAILABLE</option>
+          <option value="CALL BUSY">CALL BUSY</option>
+          <option value="NOT APPLICABLE">NOT APPLICABLE</option>
+        </select>
+
+        <label for="remarks">Remarks <span style="font-weight:normal; color:#64748b;">(Remove Contact Request માટે ફરજિયાત)</span></label>
+        <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો"></textarea>
+
+        <div class="three-btn-group">
+          <div class="btn-row-2">
+            <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
+            <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
+            <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
+          </div>
+ 
+</div>
+          <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
+            REMOVE CONTACT REQUEST
+          </button>
+        </div>
+
+        <div id="queueStatusBox" class="queue-box">
+          <div class="queue-header">
+            <span id="queueStatusText">Numbers લોડ થઈ રહ્યા છે...</span>
+            <span id="realtimeCountdownClock" class="clock-pill">00:03</span>
+          </div>
+          <div class="retry-row">
+            <span id="retryMetaInfo" style="font-size:12px; color:#475569;">Allotted numbers check</span>
+            <button type="button" id="manualRetryBtn" class="retry-btn" onclick="triggerManualRetry()">↻ Retry Now</button>
+          </div>
+        </div>
+
+        <div id="appMsg" class="msg"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- REPEAT CALL RECONFIRM POP-UP ON SUBMIT -->
+  <div id="repeatConfirmModal" class="modal-backdrop">
+    <div class="confirm-card">
+      <div class="confirm-title">આજના દિવસમાં તમે આને ફરી call કરવા માંગો છો?</div>
+      <div class="confirm-sub">
+        Mobile: <strong id="confirmMobileText">-</strong><br />
+        કૃપા કરીને Reconfirm કરો કે આ entry ને આજે ફરી call કરવો છે કે નહીં.
+      </div>
+      <button type="button" class="confirm-btn-yes" onclick="confirmAndSubmit('YES')">
+        હા — ફરી Call કરવો છે (YES)
+      </button>
+      <button type="button" class="confirm-btn-no" onclick="confirmAndSubmit('NO')">
+        ના — ફરી Call નથી કરવો (NO)
+      </button>
+      <button type="button" class="confirm-btn-cancel" onclick="closeRepeatConfirmModal()">
+        Cancel (પાછા જાઓ)
+      </button>
+    </div>
+  </div>
+
+  <!-- UPDATE ENTRY MODAL -->
+  <div id="updateEntryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>Update Entry (આજની Entry)</h3>
+        <button type="button" class="close-btn" onclick="closeUpdateEntryModal()">✕</button>
+      </div>
+
+      <label for="lookupMobileInput">Mobile Number નાખો</label>
+      <div class="lookup-row">
+        <input type="text" id="lookupMobileInput" placeholder="10-અંકનો Mobile Number" />
+        <button type="button" id="lookupBtn" class="secondary-btn" onclick="lookupTodayEntry()">શોધો</button>
+      </div>
+      <div id="lookupMsg" class="msg err"></div>
+
+      <div id="updateEntryFormArea" style="display:none; margin-top:12px;">
+        <input type="hidden" id="updSheetRowNumber" />
+        <input type="hidden" id="updCleanMobile" />
+
+        <label for="updCandidateName">Candidate Name</label>
+        <input type="text" id="updCandidateName" />
+
+        <label for="updCityArea">City / Area</label>
+        <input type="text" id="updCityArea" />
+
+        <div class="grid-2">
+          <div>
+            <label for="updGender">Gender</label>
+            <select id="updGender">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+            </select>
+          </div>
+          <div>
+            <label for="updService">Service</label>
+            <select id="updService">
+              <option value="">-- પસંદ કરો --</option>
+              <option value="CT">CT</option>
+              <option value="NR">NR</option>
+              <option value="COMBO">COMBO</option>
+              <option value="PHY">PHY</option>
+              <option value="DR">DR</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="updFollowUpStatus">Follow Up Status <span class="req">*</span></label>
+        <select id="updFollowUpStatus">
+          <option value="">-- Status પસંદ કરો --</option>
+          <option value="NOT CONNECTED">NOT CONNECTED</option>
+          <option value="LOST - INVALID NUMBER">LOST - INVALID NUMBER</option>
+          <option value="INCOMMING STOPPED">INCOMMING STOPPED</option>
+          <option value="RINGING">RINGING</option>
+          <option value="ASK SOMEBODY">ASK SOMEBODY</option>
+          <option value="ON DUTY">ON DUTY</option>
+          <option value="READY FOR INTERVIEW">READY FOR INTERVIEW</option>
+          <option value="INTERESTED AFTER FEW DAYS">INTERESTED AFTER FEW DAYS</option>
+          <option value="LOST DUE TO AREA / CITY">LOST DUE TO AREA / CITY</option>
+          <option value="LOST REQUIRED COUPLE DUTY">LOST REQUIRED COUPLE DUTY</option>
+          <option value="HOUSE HOLD WORK">HOUSE HOLD WORK</option>
+          <option value="NEED BABY CARE WORK ONLY">NEED BABY CARE WORK ONLY</option>
+          <option value="LOST DUE TO O PER WORK">LOST DUE TO O PER WORK</option>
+          <option value="LOST HIGH SALARY REQUIRED">LOST HIGH SALARY REQUIRED</option>
+          <option value="INTERESTED IN COMBO WORK">INTERESTED IN COMBO WORK</option>
+          <option value="CALL BACK">CALL BACK</option>
+          <option value="NOT AVAILABLE">NOT AVAILABLE</option>
+          <option value="CALL BUSY">CALL BUSY</option>
+          <option value="NOT APPLICABLE">NOT APPLICABLE</option>
+        </select>
+
+        <label for="updRepeatToday">આજના દિવસમાં ફરી call કરવો છે?</label>
+        <select id="updRepeatToday">
+          <option value="NO">NO</option>
+          <option value="YES">YES</option>
+        </select>
+
+        <label for="updRemarks">Remarks</label>
+        <textarea id="updRemarks" rows="2"></textarea>
+
+        <button type="button" id="saveUpdateBtn" class="primary-btn" onclick="saveUpdatedTodayEntry()">Save Updated Entry</button>
+        <div id="updSaveMsg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwG68DxJuNMnOc5IiVmvyjVoWzKc-Vd2XxYr1LHBkk8GD5oEsDXPIhZXHFjSno-qP9m/exec";
+    const POCKET_SIZE = 150;
+
+    let sessionAuth = {
+      loginId: "",
+      password: "",
+      operatorName: ""
+    };
+const SESSION_STORAGE_KEY = "passtela_calling_session_v1";
+
+function saveSessionToStorage(authObj) {
+  try {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+      loginId: authObj.loginId,
+      password: authObj.password,
+      operatorName: authObj.operatorName
+    }));
+  } catch (e) {}
+}
+
+function clearSessionStorage() {
+  try {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch (e) {}
+}
+
+async function restoreSessionIfAny() {
+  let saved = null;
+  navHistory = []; navIndex = -1; updateEntryCounterUI();
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (raw) saved = JSON.parse(raw);
+  } catch (e) {}
+  if (!saved || !saved.loginId || !saved.password) return;
+
+  try {
+    const data = await singlePostAttempt({
+      action: "login",
+      loginId: saved.loginId,
+      password: saved.password
+    }, 45000);
+
+    if (!data || !data.ok) {
+      clearSessionStorage();
+      return;
+    }
+
+    sessionAuth = {
+      loginId: saved.loginId,
+      password: saved.password,
+      operatorName: data.operatorName || saved.operatorName || saved.loginId
+    };
+    saveSessionToStorage(sessionAuth);
+
+    document.getElementById("opNameDisplay").textContent = sessionAuth.operatorName;
+    document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("appSection").style.display = "block";
+
+    await refillFiveNumberPocket(true, true);
+  } catch (e) {}
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+  restoreSessionIfAny();
+});
+    let leadPocket = [];
+    let skippedLeadsQueue = [];
+    let skippedMobilesSet = new Set();
+    let currentLead = null;
+    let currentRawMobile = "";
+    let currentCleanMobile = "";
+    let sessionShownMobiles = new Set();
+    let repeatYesMobilesSet = new Set();
+    let currentQueueRemaining = null;
+    let navHistory = [];
+    let navIndex = -1;
+    let currentEstimatedSeconds = 3;
+    let sessionAllottedTotal = null;
+
+    let countdownInterval = null;
+    let autoRetryTimeout = null;
+    let clockSecondsLeft = 3;
+    let retryAttemptCount = 0;
+    let isRefillingPocket = false;
+
+    function clearFormFields() {
+      document.getElementById("candName").value = "";
+      document.getElementById("candCityArea").value = "";
+      document.getElementById("candGender").value = "";
+      document.getElementById("candService").value = "";
+      document.getElementById("followUpStatus").value = "";
+      document.getElementById("remarks").value = "";
+    }
+
+    function setActionButtonsDisabled(disabled) {
+      document.getElementById("submitBtn").disabled = disabled;
+      document.getElementById("nextBtn").disabled = disabled;
+      document.getElementById("removeContactBtn").disabled = disabled;
+    }
+
+    function formatClockMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function updateQueueBadges(queueRem, estSec) {
+      if (typeof queueRem === "number" && !isNaN(queueRem)) {
+        currentQueueRemaining = queueRem;
+        const topQ = document.getElementById("topQueueCount");
+        if (topQ) topQ.textContent = String(queueRem + leadPocket.length + skippedLeadsQueue.length);
+      }
+      if (typeof estSec === "number" && !isNaN(estSec) && estSec > 0) {
+        currentEstimatedSeconds = estSec;
+      }
+    }
+
+    function startRealtimeClock(seconds, statusText, metaText) {
+      const box = document.getElementById("queueStatusBox");
+      const textEl = document.getElementById("queueStatusText");
+      const clockEl = document.getElementById("realtimeCountdownClock");
+      const metaEl = document.getElementById("retryMetaInfo");
+
+      if (!box || !textEl || !clockEl) return;
+      box.style.display = "block";
+      if (statusText) textEl.textContent = statusText;
+      if (metaEl && metaText) metaEl.textContent = metaText;
+
+      clockSecondsLeft = Math.max(0, Number(seconds) || 0);
+      clockEl.textContent = formatClockMMSS(clockSecondsLeft);
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (clockSecondsLeft > 0) {
+        countdownInterval = setInterval(() => {
+          clockSecondsLeft = Math.max(1, clockSecondsLeft - 1);
+          clockEl.textContent = formatClockMMSS(clockSecondsLeft);
+        }, 1000);
+      }
+    }
+
+    function stopRealtimeClock(hideBox = false) {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      if (autoRetryTimeout) {
+        clearTimeout(autoRetryTimeout);
+        autoRetryTimeout = null;
+      }
+      const box = document.getElementById("queueStatusBox");
+      if (hideBox && box) {
+        box.style.display = "none";
+      }
+    }
+
+    function buildContactMessage(name, cityArea) {
+      const cleanName = (name || "Candidate").trim();
+      const cleanCity = (cityArea || "City").trim();
+      return `${cleanName} (${cleanCity}) - 
+Passtela Care Pvt Ltd: 
+
+We want to contact you for patient care work. If you want to do this kind of work, please call back on this number. 
+
+हम मरीजों की देखभाल के काम के लिए आपका संपर्क करना चाहते हैं। अगर आप इस तरह का काम करना चाहते हैं, तो इस नंबर पर कृपया कॉल बैक करें। 
+
+અમે દર્દીઓને સાચવવાના કામ માટે આપનો સંપર્ક કરવા માંગીએ છીએ. જો તમે આ પ્રકારનું કામ કરવા માંગતા હો, તો કૃપા કરીને આ નંબર પર કોલ બેક કરો.`;
+    }
+
+    function refreshContactLinks() {
+      const callLinkEl = document.getElementById("callLink");
+      const smsLinkEl = document.getElementById("smsLink");
+      const waLinkEl = document.getElementById("waLink");
+
+      if (!currentCleanMobile) {
+        callLinkEl.setAttribute("href", "tel:");
+        smsLinkEl.setAttribute("href", "#");
+        waLinkEl.setAttribute("href", "#");
+        return;
+      }
+
+      const dialNum = currentCleanMobile.length === 10 ? "+91" + currentCleanMobile : currentCleanMobile;
+      const waNum = currentCleanMobile.length === 10 ? "91" + currentCleanMobile : currentCleanMobile.replace(/[^0-9]/g, "");
+
+      callLinkEl.setAttribute("href", "tel:" + dialNum);
+
+      const nameVal = document.getElementById("candName").value;
+      const cityVal = document.getElementById("candCityArea").value;
+      const msgText = buildContactMessage(nameVal, cityVal);
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const sep = isIOS ? "&" : "?";
+      smsLinkEl.setAttribute("href", `sms:${dialNum}${sep}body=${encodeURIComponent(msgText)}`);
+      waLinkEl.setAttribute("href", `https://wa.me/${waNum}?text=${encodeURIComponent(msgText)}`);
+    }
+
+       async function singlePostAttempt(payload, attemptTimeoutMs = 45000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          signal: controller.signal,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        clearTimeout(timer);
+        const rawText = await res.text();
+        return JSON.parse(rawText);
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function doLogin() {
+      const loginId = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msgEl = document.getElementById("loginMsg");
+      const btn = document.getElementById("loginBtn");
+navHistory = []; navIndex = -1; updateEntryCounterUI();
+      msgEl.className = "msg err";
+      msgEl.textContent = "";
+
+      if (!loginId || !password) {
+        msgEl.textContent = "કૃપા કરીને Login ID અને Password નાખો.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const data = await singlePostAttempt({ action: "login", loginId, password }, 45000);
+        if (!data.ok) {
+          msgEl.textContent = data.message || "Login નિષ્ફળ થયું.";
+          return;
+        }
+
+        sessionAuth = { loginId, password, operatorName: data.operatorName };
+        saveSessionToStorage(sessionAuth);
+        leadPocket = [];
+        skippedLeadsQueue = [];
+        skippedMobilesSet.clear();
+        currentLead = null;
+        currentRawMobile = "";
+        currentCleanMobile = "";
+        sessionShownMobiles.clear();
+        repeatYesMobilesSet.clear();
+        clearFormFields();
+
+        document.getElementById("opNameDisplay").textContent = data.operatorName;
+        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("appSection").style.display = "block";
+
+        await refillFiveNumberPocket(true, true);
+      } catch (err) {
+        msgEl.textContent = "Network Error: ફરી પ્રયત્ન કરો.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
+    }
+
+    async function doLogout() {
+      stopRealtimeClock(true);
+      retryAttemptCount = 0;
+      navHistory = []; navIndex = -1; updateEntryCounterUI();
+
+      const prevAuth = { ...sessionAuth };
+      sessionAuth = { loginId: "", password: "", operatorName: "" };
+      clearSessionStorage();
+      leadPocket = [];
+      skippedLeadsQueue = [];
+      skippedMobilesSet.clear();
+      currentLead = null;
+      currentRawMobile = "";
+      currentCleanMobile = "";
+      sessionShownMobiles.clear();
+      repeatYesMobilesSet.clear();
+      clearFormFields();
+
+      document.getElementById("password").value = "";
+      document.getElementById("appSection").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+      document.getElementById("loginMsg").textContent = "";
+
+      if (prevAuth.loginId && prevAuth.password) {
+        try {
+          await singlePostAttempt({
+            action: "logout",
+            loginId: prevAuth.loginId,
+            password: prevAuth.password
+          }, 8000);
+        } catch (e) {}
+      }
+    }
+
+    function showLeadOnScreen(lead) {
+      if (!lead) return;
+      currentLead = lead;
+      currentRawMobile = lead.mobile || "";
+      currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
+      if (currentCleanMobile) {
+        sessionShownMobiles.add(currentCleanMobile);
+      }
+
+      document.getElementById("mobileDisplay").textContent = lead.mobile;
+
+      document.getElementById("candName").value = lead.name || "";
+      document.getElementById("candCityArea").value = lead.cityArea || "";
+      document.getElementById("candGender").value = lead.gender || "";
+      document.getElementById("candService").value = lead.service || "";
+      document.getElementById("followUpStatus").value = "";
+      document.getElementById("remarks").value = "";
+
+      refreshContactLinks();
+      setActionButtonsDisabled(false);
+      recordLeadInHistory(lead, true);
+    }
+
+    function recycleSkippedLeadsIntoPocket(activateImmediately = false) {
+      if (!skippedLeadsQueue.length) return false;
+      const recycled = skippedLeadsQueue.splice(0, POCKET_SIZE);
+      for (let i = 0; i < recycled.length; i++) {
+        const m10 = recycled[i].cleanMobile;
+        if (m10) {
+          skippedMobilesSet.delete(m10);
+        }
+        const existsInPocket = leadPocket.some(x => x.cleanMobile === m10);
+        const isCurrent = currentLead && currentLead.cleanMobile === m10;
+        if (!existsInPocket && !isCurrent) {
+          leadPocket.push(recycled[i]);
+        }
+      }
+      if (activateImmediately && !currentLead && leadPocket.length > 0) {
+        const first = leadPocket.shift();
+        showLeadOnScreen(first);
+      }
+      stopRealtimeClock(true);
+      return true;
+    }
+
+    async function refillFiveNumberPocket(activateFirstImmediately = false, isFreshStart = true) {
+      if (isRefillingPocket && !isFreshStart) return;
+      isRefillingPocket = true;
+
+      if (isFreshStart) {
+        retryAttemptCount = 0;
+        if (autoRetryTimeout) {
+          clearTimeout(autoRetryTimeout);
+          autoRetryTimeout = null;
+        }
+      }
+
+      const skipList = Array.from(sessionShownMobiles).filter(m => !repeatYesMobilesSet.has(m));
+      if (currentCleanMobile && !repeatYesMobilesSet.has(currentCleanMobile)) {
+        skipList.push(currentCleanMobile);
+      }
+      for (let i = 0; i < leadPocket.length; i++) {
+        const pm = leadPocket[i] && leadPocket[i].cleanMobile;
+        if (pm && !repeatYesMobilesSet.has(pm)) {
+          skipList.push(pm);
+        }
+      }
+      skippedMobilesSet.forEach(m => {
+        if (!repeatYesMobilesSet.has(m)) skipList.push(m);
+      });
+
+      const payload = {
+        action: "getBatchNumbers",
+        batchSize: POCKET_SIZE,
+        skipMobiles: skipList,
+        loginId: sessionAuth.loginId,
+        password: sessionAuth.password
+      };
+
+      if (activateFirstImmediately || !currentLead) {
+        setActionButtonsDisabled(true);
+        startRealtimeClock(
+          currentEstimatedSeconds,
+          retryAttemptCount === 0
+            ? "Allotted numbers લોડ થઈ રહ્યા છે..."
+            : `Auto Retry #${retryAttemptCount} ચાલુ છે...`,
+          "HIRING DATABASE માંથી તમારા numbers આવી રહ્યા છે"
+        );
+      }
+
+      try {
+        const data = await singlePostAttempt(payload, 45000);
+        if (typeof data.todayCompleted === "number") {
+          document.getElementById("todayDoneCount").textContent = data.todayCompleted;
+        }
+
+        if (data && data.ok && Array.isArray(data.leads) && data.leads.length > 0) {
+          for (let i = 0; i < data.leads.length; i++) {
+            const item = data.leads[i];
+            const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
+            const alreadyInPocket = leadPocket.some(x => x.cleanMobile === m10);
+            const isCurrent = currentLead && currentLead.cleanMobile === m10;
+            const isSkipped = skippedMobilesSet.has(m10);
+            if (!alreadyInPocket && !isCurrent && !isSkipped) {
+              leadPocket.push(item);
+            }
+          }
+
+          if (activateFirstImmediately || !currentLead) {
+            if (leadPocket.length > 0) {
+              const first = leadPocket.shift();
+              showLeadOnScreen(first);
+            } else if (skippedLeadsQueue.length > 0) {
+              recycleSkippedLeadsIntoPocket(true);
+            }
+          }
+
+          updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
+          stopRealtimeClock(true);
+          retryAttemptCount = 0;
+          isRefillingPocket = false;
+          return;
+        }
+
+        const errText = (data && data.message) ? String(data.message) : "";
+        const qRem = (data && typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
+
+        if (errText.includes("કોઈ બાકી Mobile Number રહ્યો નથી") || qRem === 0) {
+          if (repeatYesMobilesSet.size > 0) {
+            repeatYesMobilesSet.forEach(m => sessionShownMobiles.delete(m));
+            repeatYesMobilesSet.clear();
+            retryAttemptCount = 0;
+            isRefillingPocket = false;
+            await refillFiveNumberPocket(activateFirstImmediately, true);
+            return;
+          }
+
+          if (skippedLeadsQueue.length > 0) {
+            const didRecycle = recycleSkippedLeadsIntoPocket(!currentLead);
+            if (didRecycle) {
+              const msgEl = document.getElementById("appMsg");
+              msgEl.className = "msg ok";
+              msgEl.textContent = "બાકીની entries પૂર્ણ થઈ — skip કરેલા numbers ફરી load થઈ રહ્યા છે.";
+              isRefillingPocket = false;
+              return;
+            }
+          }
+
+          if (!currentLead && leadPocket.length === 0 && skippedLeadsQueue.length === 0) {
+            currentRawMobile = "";
+            currentCleanMobile = "";
+            document.getElementById("mobileDisplay").textContent = "-";
+            clearFormFields();
+            refreshContactLinks();
+          }
+          updateQueueBadges(0, 0);
+          stopRealtimeClock(false);
+          startRealtimeClock(
+            0,
+            errText || "તમારા ભાગ માટે આજનો કોઈ બાકી Mobile Number રહ્યો નથી.",
+            "બધા allotted numbers પૂર્ણ થયા છે"
+          );
+          isRefillingPocket = false;
+          return;
+        }
+
+        retryAttemptCount++;
+        autoRetryTimeout = setTimeout(() => {
+          isRefillingPocket = false;
+          refillFiveNumberPocket(activateFirstImmediately, false);
+        }, 1200);
+      } catch (err) {
+        retryAttemptCount++;
+        if (activateFirstImmediately || !currentLead) {
+          startRealtimeClock(
+            3,
+            `કનેક્શન sync થઈ રહ્યું છે — Retry #${retryAttemptCount}...`,
+            "આપોઆપ ફરી પ્રયત્ન ચાલુ છે"
+          );
+        }
+        autoRetryTimeout = setTimeout(() => {
+          isRefillingPocket = false;
+          refillFiveNumberPocket(activateFirstImmediately, false);
+        }, 1200);
+      }
+    }
+
+    async function backgroundSaveFollowUp(savePayload) {
+      const msgEl = document.getElementById("appMsg");
+      try {
+        const res = await singlePostAttempt(savePayload, 15000);
+        if (res && res.ok) {
+          if (typeof res.todayCompleted === "number") {
+            document.getElementById("todayDoneCount").textContent = res.todayCompleted;
+          }
+          msgEl.className = "msg ok";
+          msgEl.textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
+          return;
+        }
+        msgEl.className = "msg err";
+        msgEl.textContent = (res && res.message) ? res.message : "Save થવામાં ભૂલ થઈ.";
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Save Request Error: " + (err && err.message ? err.message : "ફરી પ્રયત્ન કરો.");
+      }
+    }
+
+    function openRepeatConfirmModal() {
+      const statusEl = document.getElementById("followUpStatus");
+      const followUpStatus = statusEl.value.trim();
+      const msgEl = document.getElementById("appMsg");
+
+      if (!currentRawMobile || !currentCleanMobile) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "કોઈ active number allot થયેલો નથી.";
+        return;
+      }
+
+      if (!followUpStatus) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Follow Up Status પસંદ કરવો ફરજિયાત છે!";
+        statusEl.focus();
+        return;
+      }
+
+      document.getElementById("confirmMobileText").textContent = currentRawMobile;
+      document.getElementById("repeatConfirmModal").style.display = "block";
+    }
+
+    function closeRepeatConfirmModal() {
+      document.getElementById("repeatConfirmModal").style.display = "none";
+    }
+
+    async function confirmAndSubmit(repeatChoice) {
+      closeRepeatConfirmModal();
+
+      const followUpStatus = document.getElementById("followUpStatus").value.trim();
+      const name = document.getElementById("candName").value.trim();
+      const cityArea = document.getElementById("candCityArea").value.trim();
+      const gender = document.getElementById("candGender").value.trim();
+      const service = document.getElementById("candService").value.trim();
+      const remarks = document.getElementById("remarks").value.trim();
+      const repeatToday = repeatChoice === "YES" ? "YES" : "NO";
+      const msgEl = document.getElementById("appMsg");
+
+      if (!currentRawMobile || !currentCleanMobile || !followUpStatus) {
+        return;
+      }
+
+      const savedMobile = currentRawMobile;
+      const savedCleanMobile = currentCleanMobile;
+
+      if (repeatToday === "YES") {
+        sessionShownMobiles.delete(savedCleanMobile);
+        repeatYesMobilesSet.add(savedCleanMobile);
+      } else {
+        repeatYesMobilesSet.delete(savedCleanMobile);
+      }
+
+      const savePayload = {
+        action: "submitFollowUp",
+        loginId: sessionAuth.loginId,
+        password: sessionAuth.password,
+        mobile: savedMobile,
+        cleanMobile: savedCleanMobile,
+        followUpStatus,
+        cityArea,
+        gender,
+        service,
+        remarks,
+        name,
+        repeatToday
+      };
+
+      clearFormFields();
+      backgroundSaveFollowUp(savePayload);
+
+      currentLead = null;
+      currentRawMobile = "";
+      currentCleanMobile = "";
+
+      if (leadPocket.length > 0) {
+        const nextLead = leadPocket.shift();
+        showLeadOnScreen(nextLead);
+        msgEl.className = "msg ok";
+        msgEl.textContent = `${savedMobile} save થઈ રહ્યું છે — નવો number તૈયાર છે.`;
+
+        if (leadPocket.length <= 1) {
+          refillFiveNumberPocket(false, true);
+        }
+      } else if (skippedLeadsQueue.length > 0) {
+        recycleSkippedLeadsIntoPocket(true);
+      } else {
+        document.getElementById("mobileDisplay").textContent = "-";
+        refreshContactLinks();
+        await refillFiveNumberPocket(true, true);
+      }
+    }
+
+async function skipToNextLead() {
+   const msgEl = document.getElementById("appMsg");
+   if (!currentLead || !currentCleanMobile) {
+     msgEl.className = "msg err";
+     msgEl.textContent = "Skip કરવા માટે કોઈ active number નથી.";
+     return;
+   }
+
+   const snap = captureCurrentLeadSnapshot();
+   if (snap) {
+     recordLeadInHistory(snap, false);
+     skippedLeadsQueue.push(snap);
+     skippedMobilesSet.add(snap.cleanMobile);
+   }
+
+   if (navIndex + 1 < navHistory.length) {
+     navIndex++;
+     showLeadOnScreen(navHistory[navIndex]);
+     msgEl.className = "msg ok";
+     msgEl.textContent = `Entry ${navIndex + 1} / ${navHistory.length} loaded.`;
+     return;
+   }
+
+   currentLead = null;
+   currentRawMobile = "";
+   currentCleanMobile = "";
+   clearFormFields();
+
+   if (leadPocket.length > 0) {
+     const nextLead = leadPocket.shift();
+     showLeadOnScreen(nextLead);
+     msgEl.className = "msg ok";
+     msgEl.textContent = `${snap.mobile} skip થયું — નવો number loaded.`;
+     if (leadPocket.length <= 1) {
+       refillFiveNumberPocket(false, true);
+     }
+   } else {
+     document.getElementById("mobileDisplay").textContent = "-";
+     refreshContactLinks();
+     await refillFiveNumberPocket(true, true);
+   }    
+    }
+
+    async function handleRemoveContactRequest() {
+      const remarksEl = document.getElementById("remarks");
+      const remarks = remarksEl.value.trim();
+      const msgEl = document.getElementById("appMsg");
+
+      if (!currentLead || !currentCleanMobile) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "કોઈ active number allot થયેલો નથી.";
+        return;
+      }
+
+      if (!remarks) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "REMOVE CONTACT REQUEST માટે Remarks ફરજિયાત (Compulsory) છે!";
+        remarksEl.focus();
+        return;
+      }
+
+      const removePayload = {
+        action: "removeContactRequest",
+        loginId: sessionAuth.loginId,
+        password: sessionAuth.password,
+        mobile: currentRawMobile,
+        cleanMobile: currentCleanMobile,
+        rowNumber: currentLead.rowNumber || "",
+        name: document.getElementById("candName").value.trim(),
+        cityArea: document.getElementById("candCityArea").value.trim(),
+        gender: document.getElementById("candGender").value.trim(),
+        service: document.getElementById("candService").value.trim(),
+        followUpStatus: document.getElementById("followUpStatus").value.trim(),
+        remarks
+      };
+
+      const removedMobDisplay = currentRawMobile;
+      setActionButtonsDisabled(true);
+
+      try {
+        const res = await singlePostAttempt(removePayload, 15000);
+        if (!res || !res.ok) {
+          msgEl.className = "msg err";
+          msgEl.textContent = (res && res.message) ? res.message : "Remove Contact Request save થવામાં ભૂલ થઈ.";
+          setActionButtonsDisabled(false);
+          return;
+        }
+
+        msgEl.className = "msg ok";
+        msgEl.textContent = `${removedMobDisplay} → REMOVE_CONTACT_REQUEST માં save થઈ ગયું.`;
+
+        currentLead = null;
+        currentRawMobile = "";
+        currentCleanMobile = "";
+        clearFormFields();
+
+        if (leadPocket.length > 0) {
+          const nextLead = leadPocket.shift();
+          showLeadOnScreen(nextLead);
+          if (leadPocket.length <= 1) {
+            refillFiveNumberPocket(false, true);
+          }
+        } else if (skippedLeadsQueue.length > 0) {
+          recycleSkippedLeadsIntoPocket(true);
+        } else {
+          document.getElementById("mobileDisplay").textContent = "-";
+          refreshContactLinks();
+          await refillFiveNumberPocket(true, true);
+        }
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Network Error: ફરી પ્રયત્ન કરો.";
+        setActionButtonsDisabled(false);
+      }
+    }
+
+    function triggerManualRetry() {
+      if (autoRetryTimeout) {
+        clearTimeout(autoRetryTimeout);
+        autoRetryTimeout = null;
+      }
+      isRefillingPocket = false;
+      retryAttemptCount = 1;
+      refillFiveNumberPocket(!currentLead, true);
+    }
+
+    // ==========================================
+    // UPDATE ENTRY MODAL FUNCTIONS
+    // ==========================================
+    function openUpdateEntryModal() {
+      document.getElementById("lookupMobileInput").value = currentCleanMobile || "";
+      document.getElementById("lookupMsg").textContent = "";
+      document.getElementById("updSaveMsg").textContent = "";
+      document.getElementById("updateEntryFormArea").style.display = "none";
+      document.getElementById("updateEntryModal").style.display = "block";
+    }
+
+    function closeUpdateEntryModal() {
+      document.getElementById("updateEntryModal").style.display = "none";
+    }
+
+    async function lookupTodayEntry() {
+      const mobInput = document.getElementById("lookupMobileInput").value.trim();
+      const msgEl = document.getElementById("lookupMsg");
+      const btn = document.getElementById("lookupBtn");
+      const formArea = document.getElementById("updateEntryFormArea");
+
+      msgEl.className = "msg err";
+      msgEl.textContent = "";
+      document.getElementById("updSaveMsg").textContent = "";
+      formArea.style.display = "none";
+
+      if (!mobInput) {
+        msgEl.textContent = "કૃપા કરીને Mobile Number નાખો.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "શોધે છે...";
+
+      try {
+        const res = await singlePostAttempt({
+          action: "lookupTodayEntry",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          mobile: mobInput
+        }, 15000);
+
+        if (!res || !res.ok) {
+          msgEl.textContent = (res && res.message) ? res.message : "Entry મળી નથી.";
+          return;
+        }
+
+        document.getElementById("updSheetRowNumber").value = res.sheetRowNumber || "";
+        document.getElementById("updCleanMobile").value = res.cleanMobile || mobInput;
+        document.getElementById("updCandidateName").value = res.candidateName || "";
+        document.getElementById("updCityArea").value = res.cityArea || "";
+        document.getElementById("updGender").value = res.gender || "";
+        document.getElementById("updService").value = res.service || "";
+        document.getElementById("updFollowUpStatus").value = res.followUpStatus || "";
+        document.getElementById("updRepeatToday").value = res.repeatToday || "NO";
+        document.getElementById("updRemarks").value = res.remarks || "";
+
+        formArea.style.display = "block";
+        msgEl.className = "msg ok";
+        msgEl.textContent = "આજની entry મળી ગઈ — જરૂરી ફેરફાર કરીને Save કરો.";
+      } catch (err) {
+        msgEl.textContent = "Lookup Error: ફરી પ્રયત્ન કરો.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "શોધો";
+      }
+    }
+
+    async function saveUpdatedTodayEntry() {
+      const updSaveMsg = document.getElementById("updSaveMsg");
+      const btn = document.getElementById("saveUpdateBtn");
+
+      const sheetRowNumber = Number(document.getElementById("updSheetRowNumber").value);
+      const mobile = document.getElementById("updCleanMobile").value.trim();
+      const candidateName = document.getElementById("updCandidateName").value.trim();
+      const cityArea = document.getElementById("updCityArea").value.trim();
+      const gender = document.getElementById("updGender").value.trim();
+      const service = document.getElementById("updService").value.trim();
+      const followUpStatus = document.getElementById("updFollowUpStatus").value.trim();
+      const repeatToday = document.getElementById("updRepeatToday").value.trim();
+      const remarks = document.getElementById("updRemarks").value.trim();
+
+      updSaveMsg.className = "msg err";
+      updSaveMsg.textContent = "";
+
+      if (!followUpStatus) {
+        updSaveMsg.textContent = "Follow Up Status ફરજિયાત પસંદ કરવો પડશે.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        const res = await singlePostAttempt({
+          action: "updateTodayEntry",
+          loginId: sessionAuth.loginId,
+          password: sessionAuth.password,
+          sheetRowNumber,
+          mobile,
+          name: candidateName,
+          candidateName,
+          cityArea,
+          gender,
+          service,
+          followUpStatus,
+          repeatToday,
+          remarks
+        }, 15000);
+
+        if (!res || !res.ok) {
+          updSaveMsg.textContent = (res && res.message) ? res.message : "Update કરવામાં ભૂલ થઈ.";
+          return;
+        }
+
+        updSaveMsg.className = "msg ok";
+        updSaveMsg.textContent = res.message || "Entry update થઈ ગઈ.";
+        setTimeout(() => {
+          closeUpdateEntryModal();
+        }, 900);
+      } catch (err) {
+        updSaveMsg.textContent = "Update Request Error: ફરી પ્રયત્ન કરો.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Updated Entry";
+      }
+    }
+function updateEntryCounterUI() {
+  const el = document.getElementById("entryCounterText");
+  if (!el) return;
+
+  const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount")?.textContent) || 0);
+  const remaining = Math.max(0, Number(document.getElementById("topQueueCount")?.textContent) || 0);
+  const current = currentLead ? 1 : 0;
+  const navCurrent = navIndex >= 0 ? navIndex + 1 : 0;
+
+  const computedTotal = todayDone + remaining + current;
+  if (sessionAllottedTotal === null && computedTotal > 0) {
+    sessionAllottedTotal = computedTotal;
+  }
+  if (sessionAllottedTotal !== null && computedTotal > sessionAllottedTotal) {
+    sessionAllottedTotal = computedTotal;
+  }
+
+  const displayTotal = sessionAllottedTotal !== null
+    ? Math.max(sessionAllottedTotal, navCurrent)
+    : computedTotal;
+
+  el.textContent = `${navCurrent} / ${displayTotal}`;
+
+  const prevBtn = document.getElementById("prevBtn");
+  if (prevBtn) {
+    prevBtn.disabled = navIndex <= 0;
+  }
+}
+ function captureCurrentLeadSnapshot() {
+   if (!currentLead && !currentCleanMobile) return null;
+   return {
+     rowNumber: currentLead ? currentLead.rowNumber : "",
+     mobile: currentRawMobile || (currentLead && currentLead.mobile) || "",
+     cleanMobile: currentCleanMobile || (currentLead && currentLead.cleanMobile) || "",
+     name: document.getElementById("candName").value.trim(),
+     cityArea: document.getElementById("candCityArea").value.trim(),
+     gender: document.getElementById("candGender").value.trim(),
+     service: document.getElementById("candService").value.trim(),
+     attemptCount: currentLead ? (currentLead.attemptCount || 0) : 0,
+     isRepeatToday: currentLead ? Boolean(currentLead.isRepeatToday) : false
+   };
+ }
+
+ function recordLeadInHistory(lead, moveToIt = true) {
+   if (!lead) return;
+   const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
+   const existingIdx = navHistory.findIndex(item => item.cleanMobile === m10);
+
+   if (existingIdx >= 0) {
+     navHistory[existingIdx] = { ...navHistory[existingIdx], ...lead, cleanMobile: m10 };
+     if (moveToIt) navIndex = existingIdx;
+   } else {
+     navHistory.push({ ...lead, cleanMobile: m10 });
+     if (moveToIt) navIndex = navHistory.length - 1;
+   }
+   updateEntryCounterUI();
+ }
+   function goToPreviousLead() {
+   const msgEl = document.getElementById("appMsg");
+   if (navIndex <= 0 || !navHistory.length) {
+     msgEl.className = "msg err";
+     msgEl.textContent = "પાછા જવા માટે કોઈ previous number નથી.";
+     return;
+   }
+
+   const currentSnap = captureCurrentLeadSnapshot();
+   if (currentSnap) {
+     recordLeadInHistory(currentSnap, false);
+   }
+
+   navIndex--;
+   const prevLead = navHistory[navIndex];
+   showLeadOnScreen(prevLead);
+   msgEl.className = "msg ok";
+   msgEl.textContent = `Previous Entry ${navIndex + 1} / ${navHistory.length}: ${prevLead.mobile}`;
+ }
+
+function jumpToTypedMobile() {
+  const inputEl = document.getElementById("jumpMobileInput");
+  const msgEl = document.getElementById("appMsg");
+  const rawTyped = (inputEl.value || "").trim();
+  const targetNum = Number(rawTyped);
+
+  if (!rawTyped || !Number.isInteger(targetNum) || targetNum < 1) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "કૃપા કરીને માન્ય Entry Number લખો (જેમ કે 15).";
+    inputEl.focus();
+    return;
+  }
+
+  const currentSnap = captureCurrentLeadSnapshot();
+  if (currentSnap) {
+    recordLeadInHistory(currentSnap, false);
+  }
+
+  while (leadPocket.length > 0) {
+    const nextLead = leadPocket.shift();
+    recordLeadInHistory(nextLead, false);
+  }
+
+  const targetIdx = targetNum - 1;
+  if (targetIdx < navHistory.length) {
+    navIndex = targetIdx;
+    showLeadOnScreen(navHistory[targetIdx]);
+    msgEl.className = "msg ok";
+    msgEl.textContent = `Entry #${targetNum} (${navHistory[targetIdx].mobile}) ખુલ્યું.`;
+    inputEl.value = "";
+  } else {
+    msgEl.className = "msg err";
+    msgEl.textContent = `કુલ ${navHistory.length} entries જ ઉપલબ્ધ છે.`;
+  }
+
+  </script>
+</body>
+</html>
 
