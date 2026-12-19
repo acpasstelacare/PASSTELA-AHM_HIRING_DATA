@@ -464,6 +464,19 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .new-num-badge {
+  display: none;
+  margin: 0 auto 8px auto;
+  width: fit-content;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1.5px solid #ef4444;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
   </style>
 </head>
 <body>
@@ -512,6 +525,9 @@
          <button type="button" id="jumpMobileBtn" class="jump-btn" onclick="jumpToTypedMobile()">Go</button>
        </div>
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
+          <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
+<div id="newNumberBadge" class="new-num-badge">NEW NUMBER (NOT IN TODAY'S LIST)</div>
+<div id="mobileDisplay" class="mobile-number-display">-</div>
           <div id="mobileDisplay" class="mobile-number-display">-</div>
           <div class="action-row-3">
             <a id="callLink" href="tel:" class="call-btn">📞 Call</a>
@@ -1029,7 +1045,10 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
       }
 
       document.getElementById("mobileDisplay").textContent = lead.mobile;
-
+const badgeEl = document.getElementById("newNumberBadge");
+if (badgeEl) {
+  badgeEl.style.display = lead.isNewNumber ? "block" : "none";
+}
       document.getElementById("candName").value = lead.name || "";
       document.getElementById("candCityArea").value = lead.cityArea || "";
       document.getElementById("candGender").value = lead.gender || "";
@@ -1655,14 +1674,21 @@ function normalizeMobile10Js(rawVal) {
 }
 
 function setNewNumberFlagUI(isNew, mobileText) {
+  const badgeEl = document.getElementById("newNumberBadge");
   const msgEl = document.getElementById("appMsg");
-  if (!msgEl) return;
-  if (isNew) {
-    msgEl.className = "msg err";
-    msgEl.textContent = `NEW NUMBER FLAG: ${mobileText} — આજની allotted list માં નથી, નવો number તરીકે load થયો છે.`;
-  } else {
-    msgEl.className = "msg ok";
-    msgEl.textContent = `${mobileText} — આજની allotted list માંથી load થયો છે.`;
+
+  if (badgeEl) {
+    badgeEl.style.display = isNew ? "block" : "none";
+  }
+
+  if (msgEl) {
+    if (isNew) {
+      msgEl.className = "msg err";
+      msgEl.textContent = `${mobileText} — આજની allotted list માં નથી.`;
+    } else {
+      msgEl.className = "msg ok";
+      msgEl.textContent = `${mobileText} — આજની allotted list માંથી load થયો છે.`;
+    }
   }
 }
 
