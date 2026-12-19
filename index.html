@@ -1570,6 +1570,7 @@ async function skipToNextLead() {
         btn.disabled = false;
         btn.textContent = "Save Updated Entry";
       }
+    }
 function updateEntryCounterUI() {
   const el = document.getElementById("entryCounterText");
   if (!el) return;
@@ -1659,7 +1660,7 @@ function jumpToTypedMobile() {
     inputEl.focus();
     return;
   }
-}
+
   const currentSnap = captureCurrentLeadSnapshot();
   if (currentSnap) {
     recordLeadInHistory(currentSnap, false);
