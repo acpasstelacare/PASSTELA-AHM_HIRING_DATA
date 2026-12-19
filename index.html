@@ -1044,8 +1044,6 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
   currentRawMobile = lead.mobile || "";
   currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
         sessionShownMobiles.add(currentCleanMobile);
-      }
-
      document.getElementById("mobileDisplay").textContent = lead.mobile || lead.cleanMobile || "-";
       const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
      const isNew = Boolean(m10) && (
