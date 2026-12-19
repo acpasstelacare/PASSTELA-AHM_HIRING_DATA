@@ -600,6 +600,10 @@
           <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
             REMOVE CONTACT REQUEST
           </button>
+        <button type="button" id="showHistoryBtn" class="secondary-btn" style="width:100%; margin-top:8px;" onclick="handleShowAllHistory()">
+  📜 Show All History
+</button>
+<div id="historyCountHint" class="msg ok" style="margin-top:6px; font-size:13px;"></div>
         </div>
 
         <div id="queueStatusBox" class="queue-box">
@@ -1798,6 +1802,154 @@ function jumpToTypedMobile() {
 clearFormFields();
 setNewNumberFlagUI(true, cleanMob10);
 inputEl.value = "";
+}
+    let historyClickState = {
+  mobile: "",
+  count: null,
+  loadedAt: 0
+};
+
+function resetHistoryClickState() {
+  historyClickState = { mobile: "", count: null, loadedAt: 0 };
+  const hint = document.getElementById("historyCountHint");
+  const btn = document.getElementById("showHistoryBtn");
+  if (hint) hint.textContent = "";
+  if (btn) btn.textContent = "📜 Show All History";
+}
+
+function renderHistoryReportHtml(reportData) {
+  const s = reportData.summary || {};
+  const entries = Array.isArray(reportData.entries) ? reportData.entries : [];
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  const rowsHtml = entries.length
+    ? entries.map((e, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(e.timestamp || "-")}</td>
+          <td><strong>${esc(e.status || "-")}</strong></td>
+          <td>${esc(e.remarks || "-")}</td>
+          <td>${esc(e.doneBy || "-")}</td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="5" style="text-align:center;">કોઈ entry મળી નથી.</td></tr>`;
+
+  return `<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <title>History - ${esc(s.mobile || "")}</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f1f5f9; color:#0f172a; margin:0; padding:20px; }
+    .wrap { max-width:920px; margin:0 auto; }
+    .card { background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,.08); margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
+    .box { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; }
+    .lbl { font-size:12px; color:#475569; font-weight:bold; }
+    .val { font-size:16px; font-weight:800; margin-top:4px; }
+    table { width:100%; border-collapse:collapse; background:#fff; }
+    th, td { border:1px solid #cbd5e1; padding:10px; text-align:left; font-size:14px; }
+    th { background:#1e293b; color:#fff; }
+    tr:nth-child(even) { background:#f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2 style="margin-top:0;">Candidate History Summary</h2>
+      <div class="grid">
+        <div class="box"><div class="lbl">Mobile Number</div><div class="val">${esc(s.mobile || "-")}</div></div>
+        <div class="box"><div class="lbl">Name</div><div class="val">${esc(s.name || "-")}</div></div>
+        <div class="box"><div class="lbl">Gender</div><div class="val">${esc(s.gender || "-")}</div></div>
+        <div class="box"><div class="lbl">Service</div><div class="val">${esc(s.service || "-")}</div></div>
+        <div class="box"><div class="lbl">Total Entries</div><div class="val">${esc(entries.length)}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Entry Details</h3>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Timestamp</th><th>Status</th><th>Remarks</th><th>Entry Done By</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+async function handleShowAllHistory() {
+  const btn = document.getElementById("showHistoryBtn");
+  const hint = document.getElementById("historyCountHint");
+  const mob10 = normalizeMobile10Js(currentCleanMobile || currentRawMobile);
+
+  if (!mob10) {
+    if (hint) {
+      hint.className = "msg err";
+      hint.textContent = "કોઈ locked mobile number active નથી.";
+    }
+    return;
+  }
+
+  // 2nd press for the SAME mobile -> open separate webpage with details
+  if (historyClickState.mobile === mob10 && historyClickState.data) {
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.open();
+      win.document.write(renderHistoryReportHtml(historyClickState.data));
+      win.document.close();
+    } else if (hint) {
+      hint.className = "msg err";
+      hint.textContent = "Popup blocked છે — browser માં popups allow કરો.";
+    }
+    return;
+  }
+
+  // 1st press -> fetch only count & cache details for 2nd press
+  btn.disabled = true;
+  btn.textContent = "Checking count...";
+  if (hint) {
+    hint.className = "msg ok";
+    hint.textContent = "";
+  }
+
+  try {
+    const res = await singlePostAttempt({
+      action: "getNumberHistory",
+      loginId: sessionAuth.loginId,
+      password: sessionAuth.password,
+      mobile: mob10
+    }, 20000);
+
+    if (!res || !res.ok) {
+      if (hint) {
+        hint.className = "msg err";
+        hint.textContent = (res && res.message) ? res.message : "History મળી નથી.";
+      }
+      btn.textContent = "📜 Show All History";
+      return;
+    }
+
+    const totalCount = Array.isArray(res.entries) ? res.entries.length : Number(res.totalCount || 0);
+    historyClickState = { mobile: mob10, count: totalCount, data: res };
+
+    if (hint) {
+      hint.className = "msg ok";
+      hint.textContent = `Google Sheet માં કુલ ${totalCount} entries છે. Details જોવા ફરી Show All History દબાવો.`;
+    }
+    btn.textContent = `📜 Show All History (${totalCount} — Open Page)`;
+  } catch (err) {
+    if (hint) {
+      hint.className = "msg err";
+      hint.textContent = "History fetch કરવામાં error આવી.";
+    }
+    btn.textContent = "📜 Show All History";
+  } finally {
+    btn.disabled = false;
+  }
 }
   </script>
 </body>
