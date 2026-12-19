@@ -1140,7 +1140,6 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
           for (let i = 0; i < data.leads.length; i++) {
             const item = data.leads[i];
             const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
-            const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
 if (m10) allottedMobilesSet.add(m10);
             const alreadyInPocket = leadPocket.some(x => x.cleanMobile === m10);
             const isCurrent = currentLead && currentLead.cleanMobile === m10;
