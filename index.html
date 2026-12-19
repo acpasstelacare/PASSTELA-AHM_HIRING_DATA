@@ -1037,12 +1037,12 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
       }
     }
 
-    function showLeadOnScreen(lead) {
-      if (!lead) return;
-      currentLead = lead;
-      currentRawMobile = lead.mobile || "";
-      currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
-      if (currentCleanMobile) {
+   function showLeadOnScreen(lead) {
+  if (!lead) return;
+  resetHistoryClickState();
+  currentLead = lead;
+  currentRawMobile = lead.mobile || "";
+  currentCleanMobile = lead.cleanMobile || String(lead.mobile).replace(/[^0-9]/g, "").slice(-10);
         sessionShownMobiles.add(currentCleanMobile);
       }
 
@@ -1813,11 +1813,12 @@ inputEl.value = "";
 };
 
 function resetHistoryClickState() {
-  historyClickState = { mobile: "", count: null, loadedAt: 0 };
+ historyClickState = { mobile: "", count: null, data: null, loadedAt: 0 };
   const hint = document.getElementById("historyCountHint");
   const btn = document.getElementById("showHistoryBtn");
   if (hint) hint.textContent = "";
-  if (btn) btn.textContent = "📜 Show All History";
+  if (btn) {  btn.disabled = false;
+  btn.textContent = "📜 Show All History";
 }
 function renderHistoryReportHtml(reportData) {
   const s = reportData.summary || {};
