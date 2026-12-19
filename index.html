@@ -1046,7 +1046,7 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
 
      document.getElementById("mobileDisplay").textContent = lead.mobile || lead.cleanMobile || "-";
       const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
-      const isNew = Boolean(m10) && (
+     const isNew = Boolean(m10) && (
   lead.isNewNumber === true ||
   (allottedMobilesSet.size > 0 && !allottedMobilesSet.has(m10))
 );
@@ -1644,7 +1644,7 @@ function updateEntryCounterUI() {
  }
 
  function recordLeadInHistory(lead, moveToIt = true) {
-   if (!lead) return;
+  if (!lead || lead.isNewNumber === true) return;
    const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
    const existingIdx = navHistory.findIndex(item => item.cleanMobile === m10);
 
