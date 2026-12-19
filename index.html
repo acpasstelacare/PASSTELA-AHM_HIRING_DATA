@@ -1820,6 +1820,7 @@ function resetHistoryClickState() {
   if (btn) {  btn.disabled = false;
   btn.textContent = "📜 Show All History";
 }
+}
 function renderHistoryReportHtml(reportData) {
   const s = reportData.summary || {};
   const entries = Array.isArray(reportData.entries) ? reportData.entries : [];
