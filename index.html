@@ -1628,20 +1628,21 @@ function updateEntryCounterUI() {
     prevBtn.disabled = navIndex <= 0;
   }
 }
- function captureCurrentLeadSnapshot() {
-   if (!currentLead && !currentCleanMobile) return null;
-   return {
-     rowNumber: currentLead ? currentLead.rowNumber : "",
-     mobile: currentRawMobile || (currentLead && currentLead.mobile) || "",
-     cleanMobile: currentCleanMobile || (currentLead && currentLead.cleanMobile) || "",
-     name: document.getElementById("candName").value.trim(),
-     cityArea: document.getElementById("candCityArea").value.trim(),
-     gender: document.getElementById("candGender").value.trim(),
-     service: document.getElementById("candService").value.trim(),
-     attemptCount: currentLead ? (currentLead.attemptCount || 0) : 0,
-     isRepeatToday: currentLead ? Boolean(currentLead.isRepeatToday) : false
-   };
- }
+    function captureCurrentLeadSnapshot() {
+  if (!currentLead && !currentCleanMobile) return null;
+  return {
+    rowNumber: currentLead ? currentLead.rowNumber : "",
+    mobile: currentRawMobile || (currentLead && currentLead.mobile) || "",
+    cleanMobile: currentCleanMobile || (currentLead && currentLead.cleanMobile) || "",
+    name: document.getElementById("candName").value.trim(),
+    cityArea: document.getElementById("candCityArea").value.trim(),
+    gender: document.getElementById("candGender").value.trim(),
+    service: document.getElementById("candService").value.trim(),
+    attemptCount: currentLead ? (currentLead.attemptCount || 0) : 0,
+    isRepeatToday: currentLead ? Boolean(currentLead.isRepeatToday) : false,
+    isNewNumber: currentLead ? Boolean(currentLead.isNewNumber) : false
+  };
+}
 
  function recordLeadInHistory(lead, moveToIt = true) {
   if (!lead || lead.isNewNumber === true) return;
@@ -1700,7 +1701,10 @@ function setNewNumberFlagUI(isNew, mobileText) {
   }
 }
 
-function findLeadInAllottedLists(cleanMob10) {
+  function findLeadInAllottedLists(cleanMob10) {
+  if (allottedMobilesSet.size > 0 && !allottedMobilesSet.has(cleanMob10)) {
+    return null;
+  }
   const inHist = navHistory.find(item => normalizeMobile10Js(item.cleanMobile || item.mobile) === cleanMob10);
   if (inHist) return { lead: inHist, isNew: false };
 
@@ -1718,6 +1722,7 @@ function jumpToTypedMobile() {
   const msgEl = document.getElementById("appMsg");
   const rawTyped = (inputEl.value || "").trim();
   const digitsOnly = rawTyped.replace(/[^0-9]/g, "");
+  
 
   if (!digitsOnly) {
     msgEl.className = "msg err";
