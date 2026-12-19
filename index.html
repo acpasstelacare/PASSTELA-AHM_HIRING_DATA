@@ -502,7 +502,7 @@
       </div>
 
       <button type="button" class="update-entry-btn" onclick="openUpdateEntryModal()">
-        ✏️ Update Entry (આજની Submitted Entry બદલો)
+       ✏️ Update Entry (Latest Submitted Entry બદલો)
       </button>
 
       <div class="card">
@@ -634,7 +634,7 @@
   <div id="updateEntryModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-top">
-        <h3>Update Entry (આજની Entry)</h3>
+        <h3>Update Entry (Latest Entry)</h3>
         <button type="button" class="close-btn" onclick="closeUpdateEntryModal()">✕</button>
       </div>
 
@@ -1480,14 +1480,15 @@ async function skipToNextLead() {
 
       try {
         const res = await singlePostAttempt({
-          action: "lookupTodayEntry",
+          action: "lookupLatestEntry",
+          scope: "ALL_HISTORY",
           loginId: sessionAuth.loginId,
           password: sessionAuth.password,
           mobile: mobInput
         }, 15000);
 
         if (!res || !res.ok) {
-          msgEl.textContent = (res && res.message) ? res.message : "Entry મળી નથી.";
+          msgEl.textContent = (res && res.message) ? res.message : "કોઈ entry મળી નથી.";
           return;
         }
 
@@ -1503,7 +1504,9 @@ async function skipToNextLead() {
 
         formArea.style.display = "block";
         msgEl.className = "msg ok";
-        msgEl.textContent = "આજની entry મળી ગઈ — જરૂરી ફેરફાર કરીને Save કરો.";
+        msgEl.textContent = res.timestampText
+          ? `Latest entry મળી (${res.timestampText}) — જરૂરી ફેરફાર કરીને Save કરો.`
+          : "Latest entry મળી ગઈ — જરૂરી ફેરફાર કરીને Save કરો.";
       } catch (err) {
         msgEl.textContent = "Lookup Error: ફરી પ્રયત્ન કરો.";
       } finally {
@@ -1511,7 +1514,6 @@ async function skipToNextLead() {
         btn.textContent = "શોધો";
       }
     }
-
     async function saveUpdatedTodayEntry() {
       const updSaveMsg = document.getElementById("updSaveMsg");
       const btn = document.getElementById("saveUpdateBtn");
