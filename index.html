@@ -1816,7 +1816,6 @@ function resetHistoryClickState() {
   if (hint) hint.textContent = "";
   if (btn) btn.textContent = "📜 Show All History";
 }
-
 function renderHistoryReportHtml(reportData) {
   const s = reportData.summary || {};
   const entries = Array.isArray(reportData.entries) ? reportData.entries : [];
@@ -1824,11 +1823,24 @@ function renderHistoryReportHtml(reportData) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 
+  const formatTs = (raw) => {
+    if (!raw) return "-";
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw);
+    return d.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  };
+
   const rowsHtml = entries.length
     ? entries.map((e, i) => `
         <tr>
           <td>${i + 1}</td>
-          <td>${esc(e.timestamp || "-")}</td>
+          <td>${esc(formatTs(e.timestamp))}</td>
           <td><strong>${esc(e.status || "-")}</strong></td>
           <td>${esc(e.remarks || "-")}</td>
           <td>${esc(e.doneBy || "-")}</td>
@@ -1836,29 +1848,63 @@ function renderHistoryReportHtml(reportData) {
       `).join("")
     : `<tr><td colspan="5" style="text-align:center;">કોઈ entry મળી નથી.</td></tr>`;
 
+  const cardsHtml = entries.length
+    ? entries.map((e, i) => `
+        <div class="entry-card">
+          <div class="entry-top">
+            <span class="entry-num">#${i + 1}</span>
+            <span class="entry-by">${esc(e.doneBy || "-")}</span>
+          </div>
+          <div class="entry-status">${esc(e.status || "-")}</div>
+          <div class="entry-meta"><strong>Time:</strong> ${esc(formatTs(e.timestamp))}</div>
+          <div class="entry-remarks"><strong>Remarks:</strong> ${esc(e.remarks || "-")}</div>
+        </div>
+      `).join("")
+    : `<div class="entry-card" style="text-align:center;">કોઈ entry મળી નથી.</div>`;
+
   return `<!DOCTYPE html>
 <html lang="gu">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>History - ${esc(s.mobile || "")}</title>
   <style>
-    body { font-family: Arial, sans-serif; background:#f1f5f9; color:#0f172a; margin:0; padding:20px; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background:#f1f5f9; color:#0f172a; margin:0; padding:12px; }
     .wrap { max-width:920px; margin:0 auto; }
-    .card { background:#fff; border-radius:12px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,.08); margin-bottom:16px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
-    .box { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; }
-    .lbl { font-size:12px; color:#475569; font-weight:bold; }
-    .val { font-size:16px; font-weight:800; margin-top:4px; }
+    .card { background:#fff; border-radius:12px; padding:14px; box-shadow:0 4px 14px rgba(15,23,42,.08); margin-bottom:12px; }
+    h2, h3 { margin:0 0 12px 0; font-size:18px; }
+    .grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+    .box { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; }
+    .lbl { font-size:11px; color:#475569; font-weight:bold; }
+    .val { font-size:15px; font-weight:800; margin-top:3px; word-break:break-word; }
+
+    .table-wrap { display:none; overflow-x:auto; }
     table { width:100%; border-collapse:collapse; background:#fff; }
-    th, td { border:1px solid #cbd5e1; padding:10px; text-align:left; font-size:14px; }
+    th, td { border:1px solid #cbd5e1; padding:10px; text-align:left; font-size:14px; vertical-align:top; }
     th { background:#1e293b; color:#fff; }
     tr:nth-child(even) { background:#f8fafc; }
+
+    .cards-wrap { display:flex; flex-direction:column; gap:10px; }
+    .entry-card { border:1px solid #cbd5e1; border-radius:10px; padding:12px; background:#f8fafc; }
+    .entry-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; }
+    .entry-num { background:#1e293b; color:#fff; padding:2px 8px; border-radius:999px; font-weight:bold; }
+    .entry-by { font-weight:bold; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:999px; }
+    .entry-status { font-size:15px; font-weight:800; color:#0f172a; margin-bottom:6px; }
+    .entry-meta, .entry-remarks { font-size:13px; color:#334155; line-height:1.45; margin-top:4px; word-break:break-word; }
+
+    @media (min-width: 700px) {
+      body { padding:20px; }
+      .grid { grid-template-columns:repeat(5, minmax(0, 1fr)); gap:12px; }
+      .table-wrap { display:block; }
+      .cards-wrap { display:none; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h2 style="margin-top:0;">Candidate History Summary</h2>
+      <h2>Candidate History Summary</h2>
       <div class="grid">
         <div class="box"><div class="lbl">Mobile Number</div><div class="val">${esc(s.mobile || "-")}</div></div>
         <div class="box"><div class="lbl">Name</div><div class="val">${esc(s.name || "-")}</div></div>
@@ -1868,13 +1914,16 @@ function renderHistoryReportHtml(reportData) {
       </div>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">Entry Details</h3>
-      <table>
-        <thead>
-          <tr><th>#</th><th>Timestamp</th><th>Status</th><th>Remarks</th><th>Entry Done By</th></tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
+      <h3>Entry Details</h3>
+      <div class="cards-wrap">${cardsHtml}</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Timestamp</th><th>Status</th><th>Remarks</th><th>Entry Done By</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
     </div>
   </div>
 </body>
