@@ -1046,7 +1046,10 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
 
      document.getElementById("mobileDisplay").textContent = lead.mobile || lead.cleanMobile || "-";
       const m10 = lead.cleanMobile || String(lead.mobile || "").replace(/[^0-9]/g, "").slice(-10);
-      const isNew = Boolean(m10) && (lead.isNewNumber === true || !allottedMobilesSet.has(m10));
+      const isNew = Boolean(m10) && (
+  lead.isNewNumber === true ||
+  (allottedMobilesSet.size > 0 && !allottedMobilesSet.has(m10))
+);
       const badgeEl = document.getElementById("newNumberBadge");
       if (badgeEl) {
         badgeEl.style.display = isNew ? "block" : "none";
@@ -1060,7 +1063,9 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
 
       refreshContactLinks();
       setActionButtonsDisabled(false);
-      recordLeadInHistory(lead, true);
+      if (!lead.isNewNumber) {
+  recordLeadInHistory(lead, true);
+}
     }
 
     function recycleSkippedLeadsIntoPocket(activateImmediately = false) {
@@ -1789,11 +1794,10 @@ function jumpToTypedMobile() {
     isNewNumber: true
   };
 
-  recordLeadInHistory(newLead, true);
-  showLeadOnScreen(newLead);
-  clearFormFields();
-  setNewNumberFlagUI(true, cleanMob10);
-  inputEl.value = "";
+ showLeadOnScreen(newLead);
+clearFormFields();
+setNewNumberFlagUI(true, cleanMob10);
+inputEl.value = "";
 }
   </script>
 </body>
