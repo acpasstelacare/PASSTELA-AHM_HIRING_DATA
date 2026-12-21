@@ -1156,9 +1156,10 @@ if (m10) allottedMobilesSet.add(m10);
 const remNum = (typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
 const inMemoryCount = leadPocket.length + skippedLeadsQueue.length + (currentLead ? 1 : 0);
 const totalFromBackend = Number(data.totalAllotted || data.allottedCount || 0);
+const inHistCount = currentLead ? Math.max(0, navHistory.length - 1) : navHistory.length;
 const computedBatchTotal = totalFromBackend > 0
   ? totalFromBackend
-  : (remNum + inMemoryCount + navHistory.length);
+  : (remNum + inMemoryCount + inHistCount);
 if (computedBatchTotal > 0) {
   backendAllottedTotal = Math.max(backendAllottedTotal || 0, computedBatchTotal);
 }
