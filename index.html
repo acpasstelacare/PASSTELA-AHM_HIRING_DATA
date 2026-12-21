@@ -1153,15 +1153,16 @@ if (m10) allottedMobilesSet.add(m10);
               recycleSkippedLeadsIntoPocket(true);
             }
           }
-const remNum = (typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
-const inMemoryCount = leadPocket.length + skippedLeadsQueue.length + (currentLead ? 1 : 0);
 const totalFromBackend = Number(data.totalAllotted || data.allottedCount || 0);
-const inHistCount = currentLead ? Math.max(0, navHistory.length - 1) : navHistory.length;
-const computedBatchTotal = totalFromBackend > 0
-  ? totalFromBackend
-  : (remNum + inMemoryCount + inHistCount);
-if (computedBatchTotal > 0) {
-  backendAllottedTotal = Math.max(backendAllottedTotal || 0, computedBatchTotal);
+if (totalFromBackend > 0) {
+  backendAllottedTotal = totalFromBackend;
+} else if (backendAllottedTotal === null) {
+  const remNum = (typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
+  const pocketAndCurrent = leadPocket.length + (currentLead ? 1 : 0);
+  const fallbackTotal = remNum > 0 ? (remNum + navHistory.length) : pocketAndCurrent;
+  if (fallbackTotal > 0) {
+    backendAllottedTotal = fallbackTotal;
+  }
 }
           updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
           stopRealtimeClock(true);
@@ -1603,11 +1604,11 @@ function updateEntryCounterUI() {
   if (!el) return;
 
   const navCurrent = navIndex >= 0 ? navIndex + 1 : 0;
-  const knownCount = navHistory.length + leadPocket.length + skippedLeadsQueue.length + (currentLead ? 1 : 0);
+  const knownCount = Math.max(navHistory.length, leadPocket.length + (currentLead ? 1 : 0));
   const baseTotal = backendAllottedTotal !== null
     ? backendAllottedTotal
     : (sessionAllottedTotal !== null ? sessionAllottedTotal : knownCount);
-  const displayTotal = Math.max(baseTotal, navCurrent);
+  const displayTotal = baseTotal > 0 ? baseTotal : navCurrent;
 
   el.textContent = `${navCurrent} / ${displayTotal}`;
 
