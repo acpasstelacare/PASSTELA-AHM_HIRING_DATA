@@ -783,7 +783,8 @@ async function restoreSessionIfAny() {
     document.getElementById("opNameDisplay").textContent = sessionAuth.operatorName;
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("appSection").style.display = "block";
-
+sessionAllottedTotal = null;
+backendAllottedTotal = null;
     await refillFiveNumberPocket(true, true);
   } catch (e) {}
 }
@@ -805,7 +806,7 @@ window.addEventListener("DOMContentLoaded", function () {
     let navIndex = -1;
     let currentEstimatedSeconds = 3;
     let sessionAllottedTotal = null;
-
+    let backendAllottedTotal = null;
     let countdownInterval = null;
     let autoRetryTimeout = null;
     let clockSecondsLeft = 3;
@@ -986,7 +987,8 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
 
         document.getElementById("loginCard").style.display = "none";
         document.getElementById("appSection").style.display = "block";
-
+        sessionAllottedTotal = null;
+        backendAllottedTotal = null;
         await refillFiveNumberPocket(true, true);
       } catch (err) {
         msgEl.textContent = "Network Error: ફરી પ્રયત્ન કરો.";
@@ -1151,7 +1153,15 @@ if (m10) allottedMobilesSet.add(m10);
               recycleSkippedLeadsIntoPocket(true);
             }
           }
-
+const remNum = (typeof data.queueRemaining === "number") ? data.queueRemaining : 0;
+const inMemoryCount = leadPocket.length + skippedLeadsQueue.length + (currentLead ? 1 : 0);
+const totalFromBackend = Number(data.totalAllotted || data.allottedCount || 0);
+const computedBatchTotal = totalFromBackend > 0
+  ? totalFromBackend
+  : (remNum + inMemoryCount + navHistory.length);
+if (computedBatchTotal > 0) {
+  backendAllottedTotal = Math.max(backendAllottedTotal || 0, computedBatchTotal);
+}
           updateQueueBadges(data.queueRemaining, data.estimatedSeconds);
           stopRealtimeClock(true);
           retryAttemptCount = 0;
@@ -1591,22 +1601,12 @@ function updateEntryCounterUI() {
   const el = document.getElementById("entryCounterText");
   if (!el) return;
 
-  const todayDone = Math.max(0, Number(document.getElementById("todayDoneCount")?.textContent) || 0);
-  const remaining = Math.max(0, Number(document.getElementById("topQueueCount")?.textContent) || 0);
-  const current = currentLead ? 1 : 0;
   const navCurrent = navIndex >= 0 ? navIndex + 1 : 0;
-
-  const computedTotal = todayDone + remaining + current;
-  if (sessionAllottedTotal === null && computedTotal > 0) {
-    sessionAllottedTotal = computedTotal;
-  }
-  if (sessionAllottedTotal !== null && computedTotal > sessionAllottedTotal) {
-    sessionAllottedTotal = computedTotal;
-  }
-
-  const displayTotal = sessionAllottedTotal !== null
-    ? Math.max(sessionAllottedTotal, navCurrent)
-    : computedTotal;
+  const knownCount = navHistory.length + leadPocket.length + skippedLeadsQueue.length + (currentLead ? 1 : 0);
+  const baseTotal = backendAllottedTotal !== null
+    ? backendAllottedTotal
+    : (sessionAllottedTotal !== null ? sessionAllottedTotal : knownCount);
+  const displayTotal = Math.max(baseTotal, navCurrent);
 
   el.textContent = `${navCurrent} / ${displayTotal}`;
 
