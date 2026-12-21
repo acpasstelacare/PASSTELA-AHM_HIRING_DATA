@@ -592,21 +592,16 @@
         <label for="remarks">Remarks <span style="font-weight:normal; color:#64748b;">(Remove Contact Request માટે ફરજિયાત)</span></label>
         <textarea id="remarks" rows="2" placeholder="કોઈ ખાસ નોંધ / Remarks લખો"></textarea>
 
-        <div class="three-btn-group">
-          <div class="btn-row-2">
-            <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
-            <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
-            <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
-          </div>
- 
-</div>
-          <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
-            REMOVE CONTACT REQUEST
-          </button>
-       
-<div id="historyCountHint" class="msg ok" style="margin-top:6px; font-size:13px;"></div>
-        </div>
-
+       <div class="three-btn-group">
+       <div class="btn-row-2">
+         <button type="button" id="prevBtn" class="prev-btn" onclick="goToPreviousLead()" disabled>PREVIOUS</button>
+         <button type="button" id="submitBtn" class="primary-btn" onclick="openRepeatConfirmModal()">SUBMIT</button>
+         <button type="button" id="nextBtn" class="next-btn" onclick="skipToNextLead()">NEXT</button>
+       </div>
+       <button type="button" id="removeContactBtn" class="remove-contact-btn" onclick="handleRemoveContactRequest()">
+         REMOVE CONTACT REQUEST
+       </button>
+     </div>
         <div id="queueStatusBox" class="queue-box">
           <div class="queue-header">
             <span id="queueStatusText">Numbers લોડ થઈ રહ્યા છે...</span>
@@ -786,7 +781,6 @@ async function restoreSessionIfAny() {
     saveSessionToStorage(sessionAuth);
 
     document.getElementById("opNameDisplay").textContent = sessionAuth.operatorName;
-    document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("appSection").style.display = "block";
 
@@ -985,9 +979,10 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
         repeatYesMobilesSet.clear();
         allottedMobilesSet.clear();
         clearFormFields();
+        allottedMobilesSet.clear();
 
         document.getElementById("opNameDisplay").textContent = data.operatorName;
-        document.getElementById("todayDoneCount").textContent = data.todayCompleted || 0;
+      
 
         document.getElementById("loginCard").style.display = "none";
         document.getElementById("appSection").style.display = "block";
@@ -1135,11 +1130,7 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
 
       try {
         const data = await singlePostAttempt(payload, 45000);
-        if (typeof data.todayCompleted === "number") {
-          document.getElementById("todayDoneCount").textContent = data.todayCompleted;
-        }
-
-        if (data && data.ok && Array.isArray(data.leads) && data.leads.length > 0) {
+                if (data && data.ok && Array.isArray(data.leads) && data.leads.length > 0) {
           for (let i = 0; i < data.leads.length; i++) {
             const item = data.leads[i];
             const m10 = item.cleanMobile || String(item.mobile).replace(/[^0-9]/g, "").slice(-10);
@@ -1236,9 +1227,7 @@ if (m10) allottedMobilesSet.add(m10);
       try {
         const res = await singlePostAttempt(savePayload, 15000);
         if (res && res.ok) {
-          if (typeof res.todayCompleted === "number") {
-            document.getElementById("todayDoneCount").textContent = res.todayCompleted;
-          }
+         
           msgEl.className = "msg ok";
           msgEl.textContent = `${savePayload.mobile} → RAW_FOLLOWUP_LOG માં save થઈ ગયું.`;
           return;
@@ -1988,7 +1977,7 @@ async function handleShowAllHistory() {
 
 if (hint) {
       hint.className = "msg ok";
-      hint.textContent = `FOLLOW UP COUNT #${totalCount}`;
+      hint.textContent = `FOLLOW UP COUNT <${totalCount}>`;
     }
     btn.textContent = `📜 Show All History (${totalCount} — Open Page)`;
   } catch (err) {
