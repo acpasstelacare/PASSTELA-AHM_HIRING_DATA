@@ -464,19 +464,21 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .new-num-badge {
-  display: none;
-  margin: 0 auto 8px auto;
-  width: fit-content;
-  background: #fee2e2;
-  color: #b91c1c;
-  border: 1.5px solid #ef4444;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-}
+ * **UPDATE (એની નીચે આ ઉમેરો):**
+```css
+  .latest-no-badge {
+    display: none;
+    margin: 0 auto 8px auto;
+    width: fit-content;
+    background: #ffedd5;
+    color: #9a3412;
+    border: 1.5px solid #f97316;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
   </style>
 </head>
 <body>
@@ -519,6 +521,7 @@
        </div>
           <div class="mobile-label">MOBILE NUMBER (LOCKED)</div>
 <div id="newNumberBadge" class="new-num-badge">NEW NUMBER (NOT IN TODAY'S LIST)</div>
+          <div id="latestNoBadge" class="latest-no-badge">⚠️ PREVIOUSLY SUBMITTED WITH "NO"</div>
 <div id="mobileDisplay" class="mobile-number-display">-</div>
           
           <div class="action-row-3">
@@ -801,6 +804,7 @@ window.addEventListener("DOMContentLoaded", function () {
     let sessionShownMobiles = new Set();
     let repeatYesMobilesSet = new Set();
     let allottedMobilesSet = new Set();
+    let latestCallBackByMobile = {};
     let currentQueueRemaining = null;
     let navHistory = [];
     let navIndex = -1;
@@ -1045,10 +1049,16 @@ navHistory = []; navIndex = -1; updateEntryCounterUI();
   lead.isNewNumber === true ||
   (allottedMobilesSet.size > 0 && !allottedMobilesSet.has(m10))
 );
-      const badgeEl = document.getElementById("newNumberBadge");
-      if (badgeEl) {
-        badgeEl.style.display = isNew ? "block" : "none";
-      }
+     const badgeEl = document.getElementById("newNumberBadge");
+    if (badgeEl) {
+      badgeEl.style.display = isNew ? "block" : "none";
+    }
+    if (lead.latestCallBack === "YES" || lead.latestCallBack === "NO") {
+      latestCallBackByMobile[m10] = lead.latestCallBack;
+    } else if (lead.isLatestNo === true) {
+      latestCallBackByMobile[m10] = "NO";
+    }
+    syncLatestNoBadge(m10);
       document.getElementById("candName").value = lead.name || "";
       document.getElementById("candCityArea").value = lead.cityArea || "";
       document.getElementById("candGender").value = lead.gender || "";
@@ -1297,12 +1307,13 @@ if (totalFromBackend > 0) {
       const savedMobile = currentRawMobile;
       const savedCleanMobile = currentCleanMobile;
 
-      if (repeatToday === "YES") {
-        sessionShownMobiles.delete(savedCleanMobile);
-        repeatYesMobilesSet.add(savedCleanMobile);
-      } else {
-        repeatYesMobilesSet.delete(savedCleanMobile);
-      }
+    latestCallBackByMobile[savedCleanMobile] = repeatToday;
+    if (repeatToday === "YES") {
+      sessionShownMobiles.delete(savedCleanMobile);
+      repeatYesMobilesSet.add(savedCleanMobile);
+    } else {
+      repeatYesMobilesSet.delete(savedCleanMobile);
+    }
 
       const savePayload = {
         action: "submitFollowUp",
@@ -1629,7 +1640,9 @@ function updateEntryCounterUI() {
     service: document.getElementById("candService").value.trim(),
     attemptCount: currentLead ? (currentLead.attemptCount || 0) : 0,
     isRepeatToday: currentLead ? Boolean(currentLead.isRepeatToday) : false,
-    isNewNumber: currentLead ? Boolean(currentLead.isNewNumber) : false
+  isNewNumber: currentLead ? Boolean(currentLead.isNewNumber) : false,
+  latestCallBack: currentLead ? (currentLead.latestCallBack || "") : "",
+  isLatestNo: currentLead ? Boolean(currentLead.isLatestNo) : false
   };
 }
 
@@ -1792,6 +1805,24 @@ function jumpToTypedMobile() {
 clearFormFields();
 setNewNumberFlagUI(true, cleanMob10);
 inputEl.value = "";
+  singlePostAttempt({
+    action: "lookupLatestEntry",
+    scope: "ALL_HISTORY",
+    loginId: sessionAuth.loginId,
+    password: sessionAuth.password,
+    mobile: cleanMob10
+  }, 15000).then((res) => {
+    if (normalizeMobile10Js(currentCleanMobile) !== cleanMob10) return;
+    if (res && res.ok) {
+      const latestCb = String(res.repeatToday || "NO").trim().toUpperCase() === "YES" ? "YES" : "NO";
+      latestCallBackByMobile[cleanMob10] = latestCb;
+      if (currentLead) {
+        currentLead.latestCallBack = latestCb;
+        currentLead.isLatestNo = latestCb === "NO";
+      }
+      syncLatestNoBadge(cleanMob10);
+    }
+  }).catch(() => {});
 }
     let historyClickState = {
   mobile: "",
@@ -1991,6 +2022,13 @@ if (hint) {
   } finally {
     btn.disabled = false;
   }
+}
+    function syncLatestNoBadge(cleanMob10) {
+  const noBadgeEl = document.getElementById("latestNoBadge");
+  if (!noBadgeEl) return;
+  const m10 = normalizeMobile10Js(cleanMob10);
+  const isLatestNo = Boolean(m10) && latestCallBackByMobile[m10] === "NO";
+  noBadgeEl.style.display = isLatestNo ? "block" : "none";
 }
   </script>
 </body>
